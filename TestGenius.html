@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TestGenius — Python 单元测试生成器</title>
+
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+        crossorigin="anonymous" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"
+          crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"
+          crossorigin="anonymous"></script>
+
+  <style>
+    /* ── Reset & Tokens ───────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:            #f0f2f8;
+      --surface:       #ffffff;
+      --surface-2:     #f7f8fc;
+      --border:        #e2e5ed;
+      --border-strong: #cdd1db;
+      --primary:       #4f6ef7;
+      --primary-h:     #3a57e8;
+      --primary-light: #eef1fe;
+      --secondary:     #6b7280;
+      --success:       #16a34a;
+      --success-bg:    #dcfce7;
+      --danger:        #dc2626;
+      --danger-bg:     #fee2e2;
+      --warning:       #d97706;
+      --warning-bg:    #fef3c7;
+      --text:          #111827;
+      --text-2:        #374151;
+      --text-muted:    #6b7280;
+      --radius:        8px;
+      --radius-lg:     12px;
+      --shadow-sm:     0 1px 3px rgba(0,0,0,.08);
+      --shadow:        0 2px 8px rgba(0,0,0,.10);
+      --sidebar-w:     248px;
+      --header-h:      52px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── Header ───────────────────────────────────────────── */
+    header {
+      height: var(--header-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      z-index: 30;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+    }
+
+    .logo-icon {
+      width: 30px; height: 30px;
+      background: var(--primary-light);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+
+    .logo-sub {
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      padding: 2px 7px;
+      background: var(--bg);
+      border-radius: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .header-right { display: flex; align-items: center; gap: 10px; }
+
+    #health-badge {
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      background: var(--bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      transition: all .3s;
+    }
+    #health-badge.ok  { background: var(--success-bg); color: var(--success);  border-color: #bbf7d0; }
+    #health-badge.err { background: var(--danger-bg);  color: var(--danger);   border-color: #fecaca; }
+
+    /* ── Main Layout ──────────────────────────────────────── */
+    main {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ── Sidebar (File Browser) ───────────────────────────── */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex-shrink: 0;
+      transition: width .2s, min-width .2s;
+    }
+
+    .sidebar.collapsed { width: 0; min-width: 0; overflow: hidden; }
+
+    .sidebar-header {
+      padding: 10px 14px 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .sidebar-header-title { display: flex; align-items: center; gap: 6px; }
+
+    /* Breadcrumb */
+    .breadcrumb {
+      padding: 6px 14px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
+      background: var(--surface-2);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .breadcrumb:hover { color: var(--primary); }
+    .breadcrumb .bc-sep { color: var(--border-strong); }
+
+    /* File search */
+    .sidebar-search {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .sidebar-search input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      color: var(--text);
+      background: var(--bg);
+      outline: none;
+    }
+    .sidebar-search input:focus { border-color: var(--primary); }
+
+    /* File tree */
+    .file-tree {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 4px 0;
+    }
+
+    .tree-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-2);
+      border-left: 2px solid transparent;
+      transition: background .1s;
+    }
+    .tree-item:hover { background: var(--primary-light); color: var(--primary); }
+    .tree-item.active { background: var(--primary-light); color: var(--primary); border-left-color: var(--primary); font-weight: 600; }
+    .tree-item.is-dir { color: var(--text); font-weight: 500; }
+    .tree-item.is-dir:hover { color: var(--primary); }
+
+    .tree-icon { font-size: 0.9rem; flex-shrink: 0; }
+    .tree-name { overflow: hidden; text-overflow: ellipsis; flex: 1; }
+    .tree-size { font-size: 0.68rem; color: var(--text-muted); flex-shrink: 0; }
+
+    .tree-empty {
+      padding: 20px 14px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .tree-loading {
+      padding: 16px 14px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Back entry */
+    .tree-back {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .tree-back:hover { color: var(--primary); }
+
+    /* ── Resize Handle ────────────────────────────────────── */
+    .resize-handle {
+      width: 4px;
+      background: transparent;
+      cursor: col-resize;
+      flex-shrink: 0;
+      transition: background .15s;
+      z-index: 5;
+    }
+    .resize-handle:hover, .resize-handle.dragging { background: var(--primary); }
+
+    /* ── Panel ────────────────────────────────────────────── */
+    .panel {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .panel-left  { width: 42%; min-width: 280px; border-right: 1px solid var(--border); }
+    .panel-right { flex: 1; min-width: 300px; }
+
+    .panel-header {
+      padding: 10px 16px 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .panel-header-right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+
+    /* ── Code Editor Area ─────────────────────────────────── */
+    .file-info-bar {
+      padding: 5px 14px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      font-family: monospace;
+      min-height: 28px;
+    }
+    .file-info-bar .fi-path { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-info-bar .fi-badge {
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Drop zone wrapper */
+    .code-drop-zone {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .code-drop-zone.drag-over::after {
+      content: "🐍  释放以加载 Python 文件";
+      position: absolute;
+      inset: 0;
+      background: rgba(79, 110, 247, 0.12);
+      border: 2px dashed var(--primary);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--primary);
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    #code-input {
+      flex: 1;
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", "Consolas", monospace;
+      font-size: 12.5px;
+      line-height: 1.65;
+      padding: 14px 16px;
+      background: #fafbfc;
+      color: var(--text);
+      tab-size: 4;
+    }
+    #code-input::placeholder { color: #c0c4ce; }
+
+    /* ── Config Section ───────────────────────────────────── */
+    .config-section {
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+      background: var(--surface);
+    }
+
+    .config-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .config-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .config-item label { white-space: nowrap; font-weight: 500; }
+
+    .config-item input[type="text"],
+    .config-item select {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.78rem;
+      color: var(--text);
+      background: var(--bg);
+      outline: none;
+    }
+    .config-item input[type="text"]:focus,
+    .config-item select:focus { border-color: var(--primary); }
+
+    .config-item input[type="range"] {
+      width: 80px;
+      cursor: pointer;
+      accent-color: var(--primary);
+    }
+
+    #workers-value { min-width: 14px; font-weight: 700; color: var(--primary); }
+
+    .upload-btn {
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text-muted);
+      background: var(--bg);
+      transition: all .15s;
+      white-space: nowrap;
+    }
+    .upload-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+    #file-input { display: none; }
+
+    /* Action buttons */
+    .action-row { display: flex; gap: 8px; }
+
+    .btn {
+      flex: 1;
+      padding: 8px 0;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s, transform .1s, box-shadow .15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .btn-outline {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text-2);
+    }
+    .btn-outline:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 1px 4px rgba(79,110,247,.35);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-h); box-shadow: 0 2px 8px rgba(79,110,247,.45); }
+
+    /* ── Right Panel ──────────────────────────────────────── */
+    .result-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      flex-shrink: 0;
+    }
+
+    .tab {
+      padding: 9px 14px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: color .12s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tab:hover { color: var(--primary); }
+    .tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+
+    .tab-badge {
+      font-size: 0.65rem;
+      padding: 1px 5px;
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .tab.active .tab-badge { background: var(--primary-light); color: var(--primary); }
+
+    .tab-pane { display: none; flex: 1; overflow: auto; }
+    .tab-pane.active { display: flex; flex-direction: column; }
+
+    /* Empty states */
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      gap: 12px;
+      padding: 40px;
+      text-align: center;
+    }
+    .empty-state .es-icon { font-size: 2.8rem; opacity: .35; }
+    .empty-state .es-title { font-size: 0.9rem; font-weight: 600; color: var(--text-2); }
+    .empty-state .es-desc { font-size: 0.8rem; line-height: 1.6; }
+
+    /* Function cards */
+    #functions-list { padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+
+    .fn-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      background: var(--surface-2);
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .fn-card:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
+
+    .fn-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .fn-name { font-family: monospace; font-size: 0.88rem; font-weight: 700; color: var(--primary); }
+
+    .fn-meta { display: flex; gap: 5px; align-items: center; }
+
+    .badge {
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .badge-class   { background: #ede9fe; color: #5b21b6; }
+    .badge-lines   { background: var(--bg); color: var(--text-muted); border: 1px solid var(--border); }
+    .badge-method  { background: #fef3c7; color: #92400e; }
+
+    .fn-params { font-size: 0.75rem; color: var(--text-muted); font-family: monospace; margin-bottom: 3px; }
+    .fn-docstring {
+      font-size: 0.75rem; color: var(--secondary); font-style: italic;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+
+    /* Code output area */
+    .code-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      gap: 10px;
+      background: var(--surface-2);
+    }
+
+    .stats-bar { display: flex; gap: 14px; font-size: 0.78rem; }
+    .stat { display: flex; align-items: center; gap: 5px; font-weight: 700; }
+    .stat.total  { color: var(--secondary); }
+    .stat.passed { color: var(--success); }
+    .stat.failed { color: var(--danger); }
+
+    .code-actions { display: flex; gap: 6px; }
+
+    .icon-btn {
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--text-2);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 500;
+      transition: all .12s;
+    }
+    .icon-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+
+    #test-code-pre { flex: 1; overflow: auto; margin: 0; background: #fff; }
+    #test-code-pre code {
+      font-family: "JetBrains Mono", "Fira Code", monospace;
+      font-size: 12px;
+      line-height: 1.65;
+      padding: 16px 20px !important;
+      display: block;
+    }
+
+    /* ── Details Tab ──────────────────────────────────────── */
+    #details-list { padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; }
+
+    .detail-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.8rem;
+    }
+    .detail-fn { flex: 1; font-family: monospace; color: var(--text-2); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .detail-badge {
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .detail-badge.ok  { background: var(--success-bg); color: var(--success); }
+    .detail-badge.err { background: var(--danger-bg);  color: var(--danger); }
+    .detail-badge.warn { background: var(--warning-bg); color: var(--warning); }
+
+    /* Error box */
+    .error-box {
+      margin: 16px;
+      padding: 12px 14px;
+      background: var(--danger-bg);
+      border: 1px solid #fecaca;
+      border-radius: var(--radius);
+      font-size: 0.8rem;
+      color: var(--danger);
+      white-space: pre-wrap;
+      font-family: monospace;
+      line-height: 1.5;
+    }
+
+    /* ── Loading Overlay ──────────────────────────────────── */
+    #loading-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,.88);
+      backdrop-filter: blur(2px);
+      z-index: 20;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+    #loading-overlay.visible { display: flex; }
+
+    .loading-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow);
+      min-width: 280px;
+    }
+
+    .spinner {
+      width: 38px; height: 38px;
+      border: 3px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.65s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #loading-message { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+
+    .loading-steps { display: flex; flex-direction: column; gap: 5px; width: 100%; }
+
+    .loading-step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 3px 0;
+    }
+    .loading-step.done  { color: var(--success); }
+    .loading-step.active { color: var(--primary); font-weight: 600; }
+
+    .step-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+    .loading-step.done   .step-dot { background: var(--success); }
+    .loading-step.active .step-dot { background: var(--primary); animation: pulse 1s ease infinite; }
+    @keyframes pulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.5; transform:scale(1.4); } }
+
+    /* ── Toggle sidebar button ────────────────────────────── */
+    .sidebar-toggle {
+      width: 26px; height: 26px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      transition: all .15s;
+      flex-shrink: 0;
+    }
+    .sidebar-toggle:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+
+    /* ── Responsive ──────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      body { overflow: auto; }
+      main { flex-direction: column; }
+      .panel-left { width: 100%; min-width: 0; border-right: none; border-bottom: 1px solid var(--border); min-height: 45vh; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ── Header ── -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🧪</div>
+      TestGenius
+      <span class="logo-sub">Python 单元测试生成器</span>
+    </div>
+    <div class="header-right">
+      <span id="health-badge">检查中…</span>
+    </div>
+  </header>
+
+  <!-- ── Main ── -->
+  <main>
+    <!-- Loading Overlay -->
+    <div id="loading-overlay">
+      <div class="loading-card">
+        <div class="spinner"></div>
+        <div id="loading-message">正在处理…</div>
+        <div class="loading-steps" id="loading-steps">
+          <div class="loading-step" id="step-parse">
+            <div class="step-dot"></div>解析函数结构
+          </div>
+          <div class="loading-step" id="step-analyze">
+            <div class="step-dot"></div>分析测试场景 (Claude AI)
+          </div>
+          <div class="loading-step" id="step-gen">
+            <div class="step-dot"></div>生成测试代码
+          </div>
+          <div class="loading-step" id="step-validate">
+            <div class="step-dot"></div>验证语法 &amp; 运行 pytest
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Sidebar ── -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-header-title">📁 文件浏览器</div>
+        <button class="sidebar-toggle" onclick="toggleSidebar()" title="收起">◀</button>
+      </div>
+      <div class="breadcrumb" id="breadcrumb" onclick="goUpDir()" title="点击返回上级">
+        <span>…</span>
+      </div>
+      <div class="sidebar-search">
+        <input type="text" id="tree-search" placeholder="过滤文件名…" oninput="filterTree(this.value)" />
+      </div>
+      <div class="file-tree" id="file-tree">
+        <div class="tree-loading"><div class="spinner" style="width:14px;height:14px;border-width:2px;"></div> 加载中…</div>
+      </div>
+    </aside>
+
+    <!-- ── Left Panel: Code Editor ── -->
+    <div class="panel panel-left" id="panel-left">
+      <div class="panel-header">
+        <span>📄</span> 源代码
+        <div class="panel-header-right">
+          <button class="sidebar-toggle" id="sidebar-toggle-btn" onclick="toggleSidebar()" title="展开文件浏览器" style="display:none">▶ 文件浏览器</button>
+          <label for="file-input" class="upload-btn">↑ 本地上传</label>
+          <input type="file" id="file-input" accept=".py" />
+        </div>
+      </div>
+
+      <div class="file-info-bar" id="file-info-bar">
+        <span class="fi-path" id="fi-path">未选择文件，请从左侧选择或直接粘贴代码</span>
+      </div>
+
+      <div class="code-drop-zone" id="drop-zone">
+        <textarea id="code-input"
+                  spellcheck="false"
+                  placeholder="在此粘贴 Python 代码，或从左侧文件树选择文件，或将 .py 文件拖拽到此区域…
+
+def add(a: int, b: int) -> int:
+    &quot;&quot;&quot;返回两数之和&quot;&quot;&quot;
+    return a + b"></textarea>
+      </div>
+
+      <!-- Config -->
+      <div class="config-section">
+        <div class="config-row">
+          <div class="config-item">
+            <label for="filename-input">文件名</label>
+            <input type="text" id="filename-input" value="sample.py" style="width:120px" />
+          </div>
+          <div class="config-item">
+            <label for="workers-range">并发</label>
+            <input type="range" id="workers-range" min="1" max="10" value="3"
+                   oninput="document.getElementById('workers-value').textContent=this.value" />
+            <span id="workers-value">3</span>
+          </div>
+        </div>
+        <div class="action-row">
+          <button class="btn btn-outline" id="btn-analyze" onclick="runAnalyze()">🔍 仅分析</button>
+          <button class="btn btn-primary" id="btn-generate" onclick="runGenerate()">⚡ 生成测试</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Right Panel: Results ── -->
+    <div class="panel panel-right">
+      <div class="result-area">
+        <div class="tabs">
+          <div class="tab active" data-tab="tab-functions" onclick="switchTab(this)">
+            函数列表 <span class="tab-badge" id="badge-fns">0</span>
+          </div>
+          <div class="tab" data-tab="tab-code" onclick="switchTab(this)">测试代码</div>
+          <div class="tab" data-tab="tab-details" onclick="switchTab(this)">
+            详情 <span class="tab-badge" id="badge-details">0</span>
+          </div>
+        </div>
+
+        <!-- Tab: Functions -->
+        <div class="tab-pane active" id="tab-functions">
+          <div id="functions-list">
+            <div class="empty-state">
+              <div class="es-icon">🔍</div>
+              <div class="es-title">暂无函数</div>
+              <div class="es-desc">点击「仅分析」或「生成测试」<br>解析到的函数将显示在这里</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Test Code -->
+        <div class="tab-pane" id="tab-code">
+          <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+            <div class="empty-state" id="code-empty">
+              <div class="es-icon">⚡</div>
+              <div class="es-title">尚未生成测试</div>
+              <div class="es-desc">点击「生成测试」后<br>pytest 代码将显示在这里</div>
+            </div>
+            <div id="code-filled" style="display:none;flex:1;flex-direction:column;overflow:hidden;">
+              <div class="code-toolbar">
+                <div class="stats-bar" id="stats-bar"></div>
+                <div class="code-actions">
+                  <button class="icon-btn" onclick="copyCode()">📋 复制</button>
+                  <button class="icon-btn" onclick="downloadCode()">⬇ 下载</button>
+                </div>
+              </div>
+              <pre id="test-code-pre"><code id="test-code-el" class="language-python"></code></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Details -->
+        <div class="tab-pane" id="tab-details">
+          <div id="details-list">
+            <div class="empty-state">
+              <div class="es-icon">📊</div>
+              <div class="es-title">暂无详情</div>
+              <div class="es-desc">生成测试后可查看每个函数的<br>语法检查和 pytest 运行结果</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // ── API Base（支持 file:// 直接打开）──────────────────────
+    const API_BASE = window.location.protocol === 'file:'
+      ? 'http://localhost:5000'
+      : '';
+
+    // ── State ────────────────────────────────────────────────
+    let lastTestCode  = "";
+    let lastFilename  = "test_sample.py";
+    let currentPath   = "";   // currently browsed dir
+    let allTreeItems  = [];   // cache for filter
+    let sidebarOpen   = true;
+
+    // ── Init ─────────────────────────────────────────────────
+    window.addEventListener("DOMContentLoaded", () => {
+      checkHealth();
+      initFileBrowser();
+      initDropZone();
+      initFileInput();
+    });
+
+    // ── Health ───────────────────────────────────────────────
+    async function checkHealth() {
+      const badge = document.getElementById("health-badge");
+      try {
+        const res  = await fetch(API_BASE + "/api/health");
+        const data = await res.json();
+        if (data.status === "ok" && data.api_key_configured) {
+          badge.textContent = "✓ 服务正常";
+          badge.className = "ok";
+        } else if (data.status === "ok") {
+          badge.textContent = "⚠ 未配置 API Key";
+          badge.className = "err";
+        } else {
+          badge.textContent = "✗ 服务异常";
+          badge.className = "err";
+        }
+      } catch {
+        badge.textContent = "✗ 无法连接";
+        badge.className = "err";
+      }
+    }
+
+    // ── File Browser ─────────────────────────────────────────
+    async function initFileBrowser() {
+      // Start from server's CWD
+      await browseDir("");
+    }
+
+    async function browseDir(path) {
+      const tree = document.getElementById("file-tree");
+      tree.innerHTML = `<div class="tree-loading"><div class="spinner" style="width:14px;height:14px;border-width:2px;margin-right:4px;"></div>加载中…</div>`;
+
+      try {
+        const url = API_BASE + "/api/browse" + (path ? "?path=" + encodeURIComponent(path) : "");
+        const res  = await fetch(url);
+        const data = await res.json();
+
+        if (!data.success) { tree.innerHTML = `<div class="tree-empty">⚠ ${escHtml(data.error)}</div>`; return; }
+
+        currentPath = data.path;
+        allTreeItems = data.items;
+        renderBreadcrumb(data.path);
+        renderTree(data.items, data.parent);
+      } catch (e) {
+        tree.innerHTML = `<div class="tree-empty">加载失败: ${escHtml(e.message)}</div>`;
+      }
+    }
+
+    function renderBreadcrumb(path) {
+      const el   = document.getElementById("breadcrumb");
+      const parts = path.replace(/\\/g, "/").split("/").filter(Boolean);
+      if (parts.length === 0) { el.textContent = "/"; return; }
+      const last = parts[parts.length - 1];
+      const prev = parts.length > 1 ? "…/" : "";
+      el.innerHTML = `<span>↑</span><span class="bc-sep">/</span><span title="${escHtml(path)}">${prev}${escHtml(last)}</span>`;
+    }
+
+    function renderTree(items, parentPath) {
+      const tree = document.getElementById("file-tree");
+      if (!items || items.length === 0) {
+        tree.innerHTML = `<div class="tree-empty">此目录为空</div>`;
+        return;
+      }
+      let html = "";
+      if (parentPath) {
+        html += `<div class="tree-back" onclick="browseDir(${escAttr(JSON.stringify(parentPath))})">
+          <span>↑</span><span>上级目录</span>
+        </div>`;
+      }
+      for (const item of items) {
+        if (item.is_dir) {
+          html += `<div class="tree-item is-dir" data-name="${escAttr(item.name)}" onclick="browseDir(${escAttr(JSON.stringify(item.path))})">
+            <span class="tree-icon">📂</span>
+            <span class="tree-name" title="${escAttr(item.path)}">${escHtml(item.name)}</span>
+          </div>`;
+        } else if (item.is_py) {
+          const size = item.size ? formatSize(item.size) : "";
+          html += `<div class="tree-item" data-name="${escAttr(item.name)}" onclick="loadFileFromTree(${escAttr(JSON.stringify(item.path))}, ${escAttr(JSON.stringify(item.name))})">
+            <span class="tree-icon">🐍</span>
+            <span class="tree-name" title="${escAttr(item.path)}">${escHtml(item.name)}</span>
+            <span class="tree-size">${size}</span>
+          </div>`;
+        }
+      }
+      tree.innerHTML = html;
+    }
+
+    function filterTree(q) {
+      if (!q) { renderTree(allTreeItems, null); return; }
+      const lq = q.toLowerCase();
+      const filtered = allTreeItems.filter(item =>
+        item.name.toLowerCase().includes(lq) || item.is_dir
+      );
+      renderTree(filtered, null);
+    }
+
+    function goUpDir() {
+      if (!currentPath) return;
+      const sep   = currentPath.includes("/") ? "/" : "\\";
+      const parts = currentPath.split(sep).filter(Boolean);
+      if (parts.length <= 1) return;
+      parts.pop();
+      const parent = (currentPath.startsWith("/") ? "/" : "") + parts.join(sep);
+      browseDir(parent);
+    }
+
+    async function loadFileFromTree(path, filename) {
+      try {
+        const res  = await fetch(API_BASE + "/api/read-file?path=" + encodeURIComponent(path));
+        const data = await res.json();
+        if (!data.success) { alert("读取失败: " + data.error); return; }
+
+        document.getElementById("code-input").value = data.content;
+        document.getElementById("filename-input").value = data.filename;
+        document.getElementById("fi-path").textContent  = data.path;
+
+        // highlight active item
+        document.querySelectorAll(".tree-item").forEach(el => el.classList.remove("active"));
+        document.querySelectorAll(".tree-item").forEach(el => {
+          if (el.dataset.name === filename) el.classList.add("active");
+        });
+      } catch (e) {
+        alert("读取文件失败: " + e.message);
+      }
+    }
+
+    // ── Sidebar Toggle ───────────────────────────────────────
+    function toggleSidebar() {
+      sidebarOpen = !sidebarOpen;
+      const sidebar = document.getElementById("sidebar");
+      const toggleBtn = document.getElementById("sidebar-toggle-btn");
+      if (sidebarOpen) {
+        sidebar.classList.remove("collapsed");
+        toggleBtn.style.display = "none";
+      } else {
+        sidebar.classList.add("collapsed");
+        toggleBtn.style.display = "";
+      }
+    }
+
+    // ── Drag & Drop ──────────────────────────────────────────
+    function initDropZone() {
+      const zone = document.getElementById("drop-zone");
+
+      zone.addEventListener("dragover", e => {
+        e.preventDefault();
+        zone.classList.add("drag-over");
+      });
+
+      ["dragleave", "dragend"].forEach(ev =>
+        zone.addEventListener(ev, () => zone.classList.remove("drag-over"))
+      );
+
+      zone.addEventListener("drop", e => {
+        e.preventDefault();
+        zone.classList.remove("drag-over");
+        const file = e.dataTransfer.files[0];
+        if (!file) return;
+        if (!file.name.endsWith(".py")) { alert("只支持拖拽 .py 文件"); return; }
+        readLocalFile(file);
+      });
+    }
+
+    function initFileInput() {
+      document.getElementById("file-input").addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (file) readLocalFile(file);
+        e.target.value = "";
+      });
+    }
+
+    function readLocalFile(file) {
+      document.getElementById("filename-input").value = file.name;
+      document.getElementById("fi-path").textContent = "本地文件: " + file.name;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        document.getElementById("code-input").value = ev.target.result;
+      };
+      reader.readAsText(file);
+    }
+
+    // ── Tab Switch ───────────────────────────────────────────
+    function switchTab(el) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+      el.classList.add("active");
+      document.getElementById(el.dataset.tab).classList.add("active");
+    }
+
+    // ── Loading ──────────────────────────────────────────────
+    const STEPS = ["step-parse", "step-analyze", "step-gen", "step-validate"];
+    let _loadingTimer = null;
+    let _loadingStart = 0;
+
+    function showLoading(msg, isGenerate) {
+      document.getElementById("loading-message").textContent = msg;
+      document.getElementById("loading-steps").style.display = isGenerate ? "" : "none";
+      STEPS.forEach(id => {
+        const el = document.getElementById(id);
+        el.className = "loading-step";
+      });
+      document.getElementById("loading-overlay").classList.add("visible");
+      document.getElementById("btn-analyze").disabled = true;
+      document.getElementById("btn-generate").disabled = true;
+      _loadingStart = Date.now();
+      if (_loadingTimer) clearInterval(_loadingTimer);
+      if (isGenerate) {
+        _loadingTimer = setInterval(() => {
+          const sec = Math.round((Date.now() - _loadingStart) / 1000);
+          document.getElementById("loading-message").textContent =
+            sec < 6 ? msg : `正在生成测试用例… 已等待 ${sec}s`;
+        }, 1000);
+      }
+    }
+
+    function setStep(idx) {
+      STEPS.forEach((id, i) => {
+        const el = document.getElementById(id);
+        if (i < idx)       el.className = "loading-step done";
+        else if (i === idx) el.className = "loading-step active";
+        else                el.className = "loading-step";
+      });
+    }
+
+    function hideLoading() {
+      if (_loadingTimer) { clearInterval(_loadingTimer); _loadingTimer = null; }
+      document.getElementById("loading-overlay").classList.remove("visible");
+      document.getElementById("btn-analyze").disabled = false;
+      document.getElementById("btn-generate").disabled = false;
+    }
+
+    // ── API Helpers ──────────────────────────────────────────
+    function getCode()     { return document.getElementById("code-input").value.trim(); }
+    function getFilename() { return document.getElementById("filename-input").value.trim() || "sample.py"; }
+    function getWorkers()  { return parseInt(document.getElementById("workers-range").value, 10); }
+
+    function escHtml(s) {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    }
+    function escAttr(s) {
+      return String(s).replace(/"/g,"&quot;");
+    }
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / 1024 / 1024).toFixed(1) + " MB";
+    }
+
+    function showError(msg) {
+      document.getElementById("functions-list").innerHTML =
+        `<div class="error-box">❌ 错误\n\n${escHtml(msg)}</div>`;
+      document.getElementById("badge-fns").textContent = "0";
+    }
+
+    // ── Analyze ──────────────────────────────────────────────
+    async function runAnalyze() {
+      const code = getCode();
+      if (!code) { alert("请先输入或加载 Python 代码"); return; }
+
+      showLoading("正在解析代码结构…", false);
+      try {
+        const res  = await fetch(API_BASE + "/api/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code, filename: getFilename() }),
+        });
+        const data = await res.json();
+        hideLoading();
+
+        if (!data.success) { showError(data.error || "未知错误"); return; }
+
+        renderFunctions(data.functions);
+        document.querySelector('[data-tab="tab-functions"]').click();
+      } catch (err) {
+        hideLoading();
+        showError(err.message);
+      }
+    }
+
+    // ── Generate ─────────────────────────────────────────────
+    async function runGenerate() {
+      const code = getCode();
+      if (!code) { alert("请先输入或加载 Python 代码"); return; }
+
+      const filename = getFilename();
+      showLoading("正在生成测试用例…", true);
+
+      setStep(0);
+      const delays = [0, 1400, 3200, 5000];
+      delays.forEach((d, i) => setTimeout(() => setStep(i), d));
+
+      try {
+        const res  = await fetch(API_BASE + "/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code, filename, workers: getWorkers() }),
+        });
+        const data = await res.json();
+        hideLoading();
+
+        if (!data.success) { showError(data.error || "未知错误"); return; }
+
+        renderFunctions(data.functions);
+        renderTestCode(data.test_code, data.stats, filename);
+        renderDetails(data.details || []);
+
+        if (data.test_code) {
+          document.querySelector('[data-tab="tab-code"]').click();
+        }
+      } catch (err) {
+        hideLoading();
+        showError(err.message);
+      }
+    }
+
+    // ── Render Functions ─────────────────────────────────────
+    function renderFunctions(functions) {
+      const container = document.getElementById("functions-list");
+      document.getElementById("badge-fns").textContent = functions ? functions.length : 0;
+
+      if (!functions || functions.length === 0) {
+        container.innerHTML = `<div class="empty-state">
+          <div class="es-icon">🤷</div>
+          <div class="es-title">未发现函数</div>
+          <div class="es-desc">请确认代码中包含函数定义</div>
+        </div>`;
+        return;
+      }
+
+      container.innerHTML = functions.map(fn => {
+        const fullName = fn.class_name ? `${fn.class_name}.${fn.name}` : fn.name;
+        const paramsStr = (fn.params || []).map(p => {
+          let s = p.name;
+          if (p.type) s += `: ${p.type}`;
+          if (p.default != null) s += ` = ${p.default}`;
+          return s;
+        }).join(", ");
+
+        const classBadge  = fn.class_name ? `<span class="badge badge-class">${escHtml(fn.class_name)}</span>` : "";
+        const methodBadge = fn.class_name ? `<span class="badge badge-method">方法</span>` : "";
+
+        return `<div class="fn-card">
+          <div class="fn-card-header">
+            <span class="fn-name">${escHtml(fullName)}()</span>
+            <div class="fn-meta">
+              ${classBadge}${methodBadge}
+              <span class="badge badge-lines">L${fn.start_line}–${fn.end_line}</span>
+            </div>
+          </div>
+          <div class="fn-params">(${escHtml(paramsStr)})${fn.return_type ? " → " + escHtml(fn.return_type) : ""}</div>
+          ${fn.docstring ? `<div class="fn-docstring">${escHtml(fn.docstring)}</div>` : ""}
+        </div>`;
+      }).join("");
+    }
+
+    // ── Render Test Code ─────────────────────────────────────
+    function renderTestCode(code, stats, srcFilename) {
+      lastTestCode = code || "";
+      const base = (srcFilename || "sample").replace(/\.py$/, "");
+      lastFilename = `test_${base}.py`;
+
+      const emptyEl  = document.getElementById("code-empty");
+      const filledEl = document.getElementById("code-filled");
+
+      if (!code) {
+        emptyEl.style.display = "";
+        filledEl.style.display = "none";
+        return;
+      }
+
+      emptyEl.style.display = "none";
+      filledEl.style.display = "flex";
+
+      if (stats) {
+        document.getElementById("stats-bar").innerHTML = `
+          <span class="stat total">📋 共 ${stats.total} 个函数</span>
+          <span class="stat passed">✅ ${stats.passed} 通过</span>
+          ${stats.failed ? `<span class="stat failed">❌ ${stats.failed} 失败</span>` : ""}
+        `;
+      }
+
+      const codeEl = document.getElementById("test-code-el");
+      codeEl.textContent = code;
+      if (window.hljs) hljs.highlightElement(codeEl);
+    }
+
+    // ── Render Details ───────────────────────────────────────
+    function renderDetails(details) {
+      const container = document.getElementById("details-list");
+      document.getElementById("badge-details").textContent = details.length;
+
+      if (!details.length) {
+        container.innerHTML = `<div class="empty-state">
+          <div class="es-icon">📊</div>
+          <div class="es-title">暂无详情</div>
+        </div>`;
+        return;
+      }
+
+      container.innerHTML = details.map(d => {
+        const syntaxBadge  = d.syntax_ok
+          ? `<span class="detail-badge ok">✓ 语法</span>`
+          : `<span class="detail-badge err">✗ 语法错误</span>`;
+        const pytestBadge  = d.pytest_passed
+          ? `<span class="detail-badge ok">✓ pytest</span>`
+          : `<span class="detail-badge warn">△ pytest 未通过</span>`;
+        return `<div class="detail-row">
+          <span class="detail-fn">${escHtml(d.function)}</span>
+          ${syntaxBadge}${pytestBadge}
+        </div>`;
+      }).join("");
+    }
+
+    // ── Copy & Download ──────────────────────────────────────
+    async function copyCode() {
+      if (!lastTestCode) return;
+      try {
+        await navigator.clipboard.writeText(lastTestCode);
+        const btn = document.querySelector('.icon-btn[onclick="copyCode()"]');
+        const orig = btn.textContent;
+        btn.textContent = "✓ 已复制";
+        setTimeout(() => { btn.textContent = orig; }, 1500);
+      } catch {
+        prompt("请手动复制:", lastTestCode);
+      }
+    }
+
+    function downloadCode() {
+      if (!lastTestCode) return;
+      const blob = new Blob([lastTestCode], { type: "text/plain;charset=utf-8" });
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement("a");
+      a.href = url; a.download = lastFilename; a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
