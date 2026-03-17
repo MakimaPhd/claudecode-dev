@@ -20,6 +20,12 @@ class FunctionInfo:
     start_line: int
     end_line: int
     imports: list[str] = field(default_factory=list)
+    # C++ 扩展字段
+    namespace: Optional[str] = None              # e.g. "Eigen::internal"
+    template_params: list[str] = field(default_factory=list)  # e.g. ["typename Derived"]
+    is_header_only: bool = False                 # True = 在头文件中定义（inline/template）
+    access_specifier: Optional[str] = None       # "public" / "protected" / "private"
+    file_path: Optional[str] = None              # 源文件绝对路径
 
 
 class PythonASTParser:

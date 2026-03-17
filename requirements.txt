@@ -1,6 +1,7 @@
 anthropic>=0.40.0
 tree-sitter>=0.23.0
 tree-sitter-python>=0.23.0
+tree-sitter-cpp>=0.23.0
 pytest>=8.0.0
 flask>=3.0.0
 python-dotenv>=1.0.0

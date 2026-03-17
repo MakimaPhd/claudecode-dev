@@ -3,6 +3,7 @@ from .parser_agent import ParserAgent
 from .analysis_agent import AnalysisAgent
 from .generator_agent import GeneratorAgent
 from .validator_agent import ValidatorAgent
+from .cpp_parser_agent import CppParserAgent
 
 __all__ = [
     "OrchestratorAgent",
@@ -10,4 +11,5 @@ __all__ = [
     "AnalysisAgent",
     "GeneratorAgent",
     "ValidatorAgent",
+    "CppParserAgent",
 ]

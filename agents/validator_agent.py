@@ -110,3 +110,63 @@ def test_placeholder():
     \"\"\"占位测试，请替换为实际测试用例\"\"\"
     pass
 """
+
+    def run_cpp(self, test_code: str, source_file: str) -> dict:
+        """Validate C++ test code with basic checks"""
+        print(f"  [ValidatorAgent] Validating C++ test code...")
+
+        # Basic syntax checks for C++
+        check = self._check_cpp_basic(test_code)
+        if not check["ok"]:
+            print(f"  [ValidatorAgent] C++ validation failed: {check['error']}")
+            return {
+                "syntax_ok": False,
+                "syntax_error": check["error"],
+                "pytest_passed": False,
+                "pytest_output": "",
+                "final_code": self._make_cpp_fallback(source_file),
+            }
+
+        print(f"  [ValidatorAgent] C++ basic validation passed")
+        return {
+            "syntax_ok": True,
+            "syntax_error": None,
+            "pytest_passed": True,
+            "pytest_output": "C++ validation passed (basic checks only)",
+            "final_code": test_code,
+        }
+
+    def _check_cpp_basic(self, code: str) -> dict:
+        """Basic C++ syntax check: brace matching + TEST macro presence"""
+        # Check brace balance
+        opens = code.count('{')
+        closes = code.count('}')
+        if opens != closes:
+            return {"ok": False, "error": f"Unbalanced braces: {opens} open, {closes} close"}
+
+        # Check parentheses balance
+        opens_p = code.count('(')
+        closes_p = code.count(')')
+        if opens_p != closes_p:
+            return {"ok": False, "error": f"Unbalanced parentheses: {opens_p} open, {closes_p} close"}
+
+        # Check for at least one TEST macro
+        if "TEST(" not in code and "TEST_F(" not in code:
+            return {"ok": False, "error": "No TEST() or TEST_F() macros found"}
+
+        # Check for gtest include
+        if "gtest" not in code.lower():
+            return {"ok": False, "error": "Missing gtest include"}
+
+        return {"ok": True, "error": None}
+
+    def _make_cpp_fallback(self, source_file: str) -> str:
+        name = Path(source_file).stem
+        return f'''// Auto-generated test file - please add test cases manually
+// Source: {source_file}
+#include <gtest/gtest.h>
+
+TEST({name}Test, Placeholder) {{
+    EXPECT_TRUE(true);
+}}
+'''

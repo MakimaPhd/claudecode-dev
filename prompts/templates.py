@@ -138,3 +138,55 @@ GENERATION_USER = """根据以下信息生成 pytest 单元测试代码：
 3. 生成 {scenario_count} 个测试函数，覆盖所有场景
 4. 只输出纯 Python 代码
 """
+
+# ── C/C++ 批量版（基于 FunctionInfo，结构化生成）────────────────────────
+CPP_BATCH_SYSTEM = """You are a senior C/C++ test engineer using Google Test (gtest).
+Output pure C++ code only — no markdown fences, no explanations.
+
+Rules:
+- Each test uses TEST(SuiteName, CaseName) macro
+- Use EXPECT_EQ, EXPECT_NEAR (for floating point, tolerance 1e-6), EXPECT_TRUE, EXPECT_THROW
+- For template classes: instantiate with concrete types (double, int, float)
+- Include all necessary headers at the top
+- No main() function (gtest_main provides it)
+- For header-only libraries: #include the header directly
+- Use descriptive test names: TEST(ClassName_MethodName, ScenarioDescription)
+- At least 2 test cases per function: normal case + edge/error case
+- For const methods: test they don't modify state
+- For static methods: call via ClassName::method()"""
+
+CPP_BATCH_USER = """Generate Google Test unit tests for the following C++ functions from: {filename}
+
+{dependency_context}
+
+## Functions to test:
+
+{functions_info}
+
+## Requirements:
+1. Start with: #include <gtest/gtest.h>
+2. Include source header: #include "{header_include}"
+3. Additional includes as needed: {extra_includes}
+4. For template functions, test with at least 2 concrete type instantiations
+5. Use EXPECT_NEAR with tolerance 1e-6 for floating-point comparisons
+6. Output only compilable C++ code
+"""
+
+CPP_FUNCTION_INFO_TEMPLATE = """### Function {index}: {qualified_name}
+- Namespace: {namespace}
+- Template: {template_params}
+- Signature: {return_type} {name}({params})
+- Class: {class_name} (access: {access})
+- Body:
+```cpp
+{body_source}
+```"""
+
+CPP_EIGEN_HINTS = """Additional context — this code is from the Eigen C++ linear algebra library:
+- Eigen::Matrix<Scalar, Rows, Cols> is the primary matrix type
+- Common aliases: Matrix3d (3x3 double), Vector3f (3-float vector), MatrixXd (dynamic double)
+- Use .isApprox(other, precision) for floating-point matrix/vector comparisons
+- Use EXPECT_NEAR for scalar comparisons
+- Eigen uses expression templates; call .eval() to force evaluation when needed
+- Include <Eigen/Dense> for most functionality, <Eigen/Geometry> for quaternions
+- Quaternion<double> aliased as Quaterniond; coeffs order is (x,y,z,w)"""
