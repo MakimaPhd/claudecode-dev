@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from core.claude_client import ClaudeClient
 from core.ast_parser import FunctionInfo
+from core.utils import clean_code_fences
 from prompts.templates import (
     GENERATION_SYSTEM, GENERATION_USER,
     COMBINED_SYSTEM, COMBINED_USER,
@@ -136,12 +137,4 @@ class GeneratorAgent:
 
     @staticmethod
     def _clean_code(code: str) -> str:
-        """清理 markdown 代码块包裹"""
-        code = code.strip()
-        if code.startswith("```python"):
-            code = code[len("```python"):].lstrip("\n")
-        elif code.startswith("```"):
-            code = code[3:].lstrip("\n")
-        if code.endswith("```"):
-            code = code[:-3].rstrip()
-        return code
+        return clean_code_fences(code, lang_tags=("python",))

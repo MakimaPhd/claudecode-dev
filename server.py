@@ -5,7 +5,6 @@ TestGenius Flask Web Server
 import os
 import sys
 import tempfile
-import traceback
 from pathlib import Path
 
 # 加载 .env 文件（如果存在）
@@ -15,7 +14,7 @@ try:
 except ImportError:
     pass
 
-from flask import Flask, request, jsonify, send_from_directory, Response
+from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 
 # 将项目根目录加入 sys.path
@@ -29,11 +28,29 @@ from agents.cpp_generator_agent import ALL_EXTENSIONS as CPP_EXTENSIONS
 # 所有支持的源文件扩展名
 SUPPORTED_EXTENSIONS = {".py"} | CPP_EXTENSIONS
 
-app = Flask(__name__, template_folder="templates", static_folder="templates")
-CORS(app)  # 允许 file:// 及任意 origin 访问（本地开发用）
+# 文件浏览/读取的根目录约束（环境变量可覆盖，默认为项目根目录）
+BROWSE_ROOT = Path(os.environ.get("TESTGENIUS_BROWSE_ROOT", str(PROJECT_ROOT))).resolve()
+
+app = Flask(__name__, static_folder=str(PROJECT_ROOT))
+
+# CORS: 仅在 debug 模式下全开放，否则限制为 localhost
+_debug_mode = os.environ.get("FLASK_DEBUG", "0") == "1"
+if _debug_mode:
+    CORS(app)
+else:
+    CORS(app, origins=["http://localhost:*", "http://127.0.0.1:*"])
 
 
-# ─── 工具函数 ────────────────────────────────────────────────────────────────
+# ─── 安全工具函数 ─────────────────────────────────────────────────────────────
+
+def _is_within_browse_root(target: Path) -> bool:
+    """检查路径是否在允许的浏览根目录内"""
+    try:
+        target.resolve().relative_to(BROWSE_ROOT)
+        return True
+    except ValueError:
+        return False
+
 
 def _function_info_to_dict(fn) -> dict:
     """将 FunctionInfo dataclass 转换为可序列化的 dict"""
@@ -62,7 +79,7 @@ def _read_test_file(test_file_path: str) -> str:
 @app.route("/")
 def index():
     """返回前端页面"""
-    return send_from_directory("templates", "index.html")
+    return send_from_directory(str(PROJECT_ROOT), "TestGenius.html")
 
 
 @app.route("/api/health")
@@ -77,19 +94,7 @@ def health():
 
 @app.route("/api/analyze", methods=["POST"])
 def analyze():
-    """
-    dry-run 分析：仅解析代码，返回函数列表，不调用 Claude。
-
-    请求体 (JSON):
-        code     - Python 源代码字符串
-        filename - 可选，文件名（仅用于展示）
-
-    响应 (JSON):
-        success   - bool
-        functions - list[FunctionInfo dict]
-        imports   - list[str]
-        error     - str (仅失败时)
-    """
+    """dry-run 分析：仅解析代码，返回函数列表，不调用 Claude。"""
     data = request.get_json(force=True, silent=True) or {}
     code = data.get("code", "").strip()
 
@@ -105,41 +110,22 @@ def analyze():
             "imports": imports,
         })
     except Exception as e:
-        return jsonify({
-            "success": False,
-            "error": str(e),
-            "traceback": traceback.format_exc(),
-        }), 500
+        return jsonify({"success": False, "error": str(e)}), 500
 
 
 @app.route("/api/generate", methods=["POST"])
 def generate():
-    """
-    完整流程：解析 → 分析 → 生成 → 验证，返回生成的测试代码。
-
-    请求体 (JSON):
-        code     - Python 源代码字符串
-        filename - 可选，文件名（默认 sample.py）
-        workers  - 可选，并发数（默认 5，范围 1-10）
-
-    响应 (JSON):
-        success   - bool
-        test_code - str，生成的测试代码
-        functions - list[FunctionInfo dict]
-        stats     - {total, passed, failed}
-        error     - str (仅失败时)
-    """
+    """完整流程：解析 → 生成 → 验证，返回生成的测试代码。"""
     data = request.get_json(force=True, silent=True) or {}
     code = data.get("code", "").strip()
     filename = data.get("filename", "sample.py") or "sample.py"
     workers = int(data.get("workers", 5))
-    workers = max(1, min(10, workers))  # 限制范围 1-10
+    workers = max(1, min(10, workers))
 
     if not code:
         return jsonify({"success": False, "error": "代码不能为空"}), 400
 
-    # 安全起见，确保文件名合法
-    filename = Path(filename).name  # 去掉任何路径前缀
+    filename = Path(filename).name
     suffix = Path(filename).suffix.lower()
     if not suffix:
         filename += ".py"
@@ -150,14 +136,11 @@ def generate():
 
     is_cpp = suffix in CPP_EXTENSIONS
 
-    # 使用临时目录存放输入文件，测试文件输出到项目 ./tests 目录
     TESTS_DIR = PROJECT_ROOT / "tests"
     TESTS_DIR.mkdir(exist_ok=True)
 
     with tempfile.TemporaryDirectory(prefix="testgenius_") as tmpdir:
         tmpdir_path = Path(tmpdir)
-
-        # 写入源代码到临时文件
         src_file = tmpdir_path / filename
         src_file.write_text(code, encoding="utf-8")
 
@@ -168,12 +151,10 @@ def generate():
             )
             result = orchestrator.run(str(src_file))
 
-            # 读取生成的测试文件
             test_code = ""
             if result.get("test_file"):
                 test_code = _read_test_file(result["test_file"])
 
-            # 对 Python 文件额外返回函数列表
             functions = []
             if not is_cpp:
                 try:
@@ -184,11 +165,12 @@ def generate():
                     pass
 
             details = result.get("details", [])
-            passed = sum(1 for d in details if d.get("pytest_passed"))
-            failed = len(details) - passed
+            passed = sum(1 for d in details if d.get("pytest_passed") is True)
+            skipped = sum(1 for d in details if d.get("pytest_passed") is None)
+            failed = len(details) - passed - skipped
 
             return jsonify({
-                "success": True,
+                "success": result.get("status") != "error",
                 "test_code": test_code,
                 "functions": functions,
                 "lang": "cpp" if is_cpp else "python",
@@ -196,34 +178,23 @@ def generate():
                     "total": len(details),
                     "passed": passed,
                     "failed": failed,
+                    "skipped": skipped,
                 },
                 "details": details,
             })
 
         except Exception as e:
-            return jsonify({
-                "success": False,
-                "error": str(e),
-                "traceback": traceback.format_exc(),
-            }), 500
+            return jsonify({"success": False, "error": str(e)}), 500
 
 
 @app.route("/api/browse")
 def browse():
-    """
-    浏览目录内容，返回子目录和 .py 文件列表。
-
-    查询参数:
-        path - 要浏览的目录路径（默认: 服务器当前工作目录）
-
-    响应 (JSON):
-        success - bool
-        path    - 当前目录绝对路径
-        parent  - 父目录路径（根目录时为 null）
-        items   - [{name, path, is_dir, is_py, size}]
-    """
+    """浏览目录内容，限制在 BROWSE_ROOT 内。"""
     raw = request.args.get("path", "").strip()
-    target = Path(raw).resolve() if raw else Path.cwd()
+    target = Path(raw).resolve() if raw else BROWSE_ROOT
+
+    if not _is_within_browse_root(target):
+        return jsonify({"success": False, "error": "访问路径超出允许范围"}), 403
 
     if not target.exists() or not target.is_dir():
         return jsonify({"success": False, "error": f"路径不存在: {target}"}), 400
@@ -244,10 +215,12 @@ def browse():
                 entry["size"] = item.stat().st_size
             items.append(entry)
 
+        parent = str(target.parent) if target != target.parent and _is_within_browse_root(target.parent) else None
+
         return jsonify({
             "success": True,
             "path": str(target),
-            "parent": str(target.parent) if target != target.parent else None,
+            "parent": parent,
             "items": items,
         })
     except PermissionError:
@@ -258,23 +231,15 @@ def browse():
 
 @app.route("/api/read-file")
 def read_file():
-    """
-    读取指定 .py 文件内容。
-
-    查询参数:
-        path - 文件绝对路径
-
-    响应 (JSON):
-        success  - bool
-        content  - 文件文本内容
-        filename - 文件名
-        path     - 绝对路径
-    """
+    """读取指定源文件内容，限制在 BROWSE_ROOT 内。"""
     raw = request.args.get("path", "").strip()
     if not raw:
         return jsonify({"success": False, "error": "path 参数不能为空"}), 400
 
     target = Path(raw).resolve()
+
+    if not _is_within_browse_root(target):
+        return jsonify({"success": False, "error": "访问路径超出允许范围"}), 403
 
     if not target.exists() or not target.is_file():
         return jsonify({"success": False, "error": "文件不存在"}), 404
@@ -302,4 +267,5 @@ if __name__ == "__main__":
     debug = os.environ.get("FLASK_DEBUG", "0") == "1"
     print(f"[TestGenius] 服务启动: http://localhost:{port}")
     print(f"[TestGenius] API Key 已配置: {bool(os.environ.get('ANTHROPIC_API_KEY'))}")
+    print(f"[TestGenius] 文件浏览根目录: {BROWSE_ROOT}")
     app.run(host="0.0.0.0", port=port, debug=debug)

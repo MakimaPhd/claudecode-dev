@@ -9,21 +9,25 @@ class ParseCache:
     """基于文件路径 + mtime 的内存缓存"""
 
     def __init__(self):
-        self._cache: dict[tuple[str, float], tuple] = {}
+        # key: file_path, value: (mtime, result)
+        self._cache: dict[str, tuple[float, tuple]] = {}
 
     def get(self, file_path: str) -> Optional[tuple]:
         """命中缓存返回 (functions, includes)，否则 None"""
         try:
             mtime = os.path.getmtime(file_path)
-            return self._cache.get((file_path, mtime))
+            entry = self._cache.get(file_path)
+            if entry and entry[0] == mtime:
+                return entry[1]
+            return None
         except OSError:
             return None
 
     def put(self, file_path: str, result: tuple):
-        """存入缓存"""
+        """存入缓存（同一路径自动覆盖旧条目）"""
         try:
             mtime = os.path.getmtime(file_path)
-            self._cache[(file_path, mtime)] = result
+            self._cache[file_path] = (mtime, result)
         except OSError:
             pass
 

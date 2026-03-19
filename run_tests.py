@@ -6,7 +6,6 @@ import sys
 import traceback
 import importlib.util
 from pathlib import Path
-from contextlib import contextmanager
 
 
 class FakePytest:
@@ -36,13 +35,21 @@ class FakePytest:
 
 
 def load_test_module(test_file: str):
-    """加载测试文件为模块，注入 pytest mock"""
+    """加载测试文件为模块，注入 pytest mock，完成后恢复 sys.modules"""
     spec = importlib.util.spec_from_file_location("test_module", test_file)
     module = importlib.util.module_from_spec(spec)
-    # 注入 pytest mock
-    sys.modules["pytest"] = FakePytest
-    module.pytest = FakePytest
-    spec.loader.exec_module(module)
+    # 保存原始 pytest 模块（如果存在）
+    original_pytest = sys.modules.get("pytest")
+    try:
+        sys.modules["pytest"] = FakePytest
+        module.pytest = FakePytest
+        spec.loader.exec_module(module)
+    finally:
+        # 恢复原始状态
+        if original_pytest is not None:
+            sys.modules["pytest"] = original_pytest
+        else:
+            sys.modules.pop("pytest", None)
     return module
 
 

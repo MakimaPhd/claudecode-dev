@@ -75,14 +75,13 @@ class DependencyContextBuilder:
     def __init__(self, resolver: IncludeResolver):
         self.resolver = resolver
 
-    def build_context(self, source_file: str, target_functions: list = None,
+    def build_context(self, source_file: str,
                       max_context_chars: int = 20000) -> str:
         """
         构建依赖上下文字符串：
         1. 解析目标文件的 includes
         2. 从 include 的头文件中提取类型定义、typedef、class 声明
-        3. 只保留目标函数可能用到的类型
-        4. 限制在 max_context_chars 以内
+        3. 限制在 max_context_chars 以内
         """
         try:
             from core.cpp_ast_parser import CppASTParser

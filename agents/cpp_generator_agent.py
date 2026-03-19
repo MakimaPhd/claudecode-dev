@@ -9,6 +9,7 @@ Provides two modes:
 from pathlib import Path
 from core.claude_client import ClaudeClient
 from core.ast_parser import FunctionInfo
+from core.utils import clean_code_fences
 from prompts.templates import (
     CPP_COMBINED_SYSTEM,
     CPP_COMBINED_USER,
@@ -335,12 +336,4 @@ class CppGeneratorAgent:
 
     @staticmethod
     def _clean_code(code: str) -> str:
-        """Strip any residual markdown code-fence wrappers."""
-        code = code.strip()
-        for fence in ("```cpp", "```c++", "```c", "```"):
-            if code.startswith(fence):
-                code = code[len(fence):].lstrip("\n")
-                break
-        if code.endswith("```"):
-            code = code[:-3].rstrip()
-        return code
+        return clean_code_fences(code, lang_tags=("cpp", "c++", "c"))

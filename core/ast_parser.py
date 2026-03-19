@@ -100,11 +100,21 @@ class PythonASTParser:
         # docstring
         docstring = self._extract_docstring(body_node, source_bytes)
 
-        # 装饰器
+        # 装饰器：只收集紧邻函数定义之前的连续 decorator 节点
         decorators = []
-        for child in node.parent.children if node.parent else []:
-            if child.type == "decorator" and child.end_point[0] < node.start_point[0]:
-                decorators.append(self._get_node_text(child, source_bytes))
+        if node.parent:
+            siblings = node.parent.children
+            node_idx = None
+            for i, sib in enumerate(siblings):
+                if sib.id == node.id:
+                    node_idx = i
+                    break
+            if node_idx is not None:
+                for i in range(node_idx - 1, -1, -1):
+                    if siblings[i].type == "decorator":
+                        decorators.insert(0, self._get_node_text(siblings[i], source_bytes))
+                    else:
+                        break
 
         return FunctionInfo(
             name=name,

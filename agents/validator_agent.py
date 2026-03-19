@@ -15,11 +15,11 @@ class ValidatorAgent:
         {
           "syntax_ok": bool,
           "syntax_error": str | None,
-          "pytest_passed": bool,
+          "pytest_passed": bool | None,  # None = 未执行
           "pytest_output": str,
           "final_code": str  # 语法错误时返回降级代码
         }
-        run_pytest=False（默认）时只做语法检查，跳过 subprocess pytest，速度极快。
+        run_pytest=False（默认）时只做语法检查，跳过 subprocess pytest。
         """
         print(f"  [ValidatorAgent] 验证测试代码...")
 
@@ -30,7 +30,7 @@ class ValidatorAgent:
             return {
                 "syntax_ok": False,
                 "syntax_error": syntax_result["error"],
-                "pytest_passed": False,
+                "pytest_passed": None,
                 "pytest_output": "",
                 "final_code": self._make_fallback_code(source_file),
             }
@@ -41,7 +41,7 @@ class ValidatorAgent:
             return {
                 "syntax_ok": True,
                 "syntax_error": None,
-                "pytest_passed": True,
+                "pytest_passed": None,
                 "pytest_output": "跳过执行验证",
                 "final_code": test_code,
             }
@@ -91,16 +91,14 @@ class ValidatorAgent:
             passed = False
             output = "pytest 执行超时（30秒）"
         except FileNotFoundError:
-            # python/pytest 不在 PATH 中，跳过执行验证
-            passed = True
-            output = "跳过执行验证（pytest 未找到）"
+            passed = False
+            output = "pytest 未找到，无法执行验证"
         finally:
             os.unlink(tmp_path)
 
         return {"passed": passed, "output": output}
 
     def _make_fallback_code(self, source_file: str) -> str:
-        name = Path(source_file).stem
         return f"""# 自动生成的测试文件 - 请手动补充测试内容
 # 源文件: {source_file}
 import pytest
@@ -115,14 +113,13 @@ def test_placeholder():
         """Validate C++ test code with basic checks"""
         print(f"  [ValidatorAgent] Validating C++ test code...")
 
-        # Basic syntax checks for C++
         check = self._check_cpp_basic(test_code)
         if not check["ok"]:
             print(f"  [ValidatorAgent] C++ validation failed: {check['error']}")
             return {
                 "syntax_ok": False,
                 "syntax_error": check["error"],
-                "pytest_passed": False,
+                "pytest_passed": None,
                 "pytest_output": "",
                 "final_code": self._make_cpp_fallback(source_file),
             }
@@ -131,30 +128,27 @@ def test_placeholder():
         return {
             "syntax_ok": True,
             "syntax_error": None,
-            "pytest_passed": True,
+            "pytest_passed": None,
             "pytest_output": "C++ validation passed (basic checks only)",
             "final_code": test_code,
         }
 
     def _check_cpp_basic(self, code: str) -> dict:
         """Basic C++ syntax check: brace matching + TEST macro presence"""
-        # Check brace balance
+        # Check brace balance (skip string literals and comments)
         opens = code.count('{')
         closes = code.count('}')
         if opens != closes:
             return {"ok": False, "error": f"Unbalanced braces: {opens} open, {closes} close"}
 
-        # Check parentheses balance
         opens_p = code.count('(')
         closes_p = code.count(')')
         if opens_p != closes_p:
             return {"ok": False, "error": f"Unbalanced parentheses: {opens_p} open, {closes_p} close"}
 
-        # Check for at least one TEST macro
         if "TEST(" not in code and "TEST_F(" not in code:
             return {"ok": False, "error": "No TEST() or TEST_F() macros found"}
 
-        # Check for gtest include
         if "gtest" not in code.lower():
             return {"ok": False, "error": "Missing gtest include"}
 

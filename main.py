@@ -61,7 +61,11 @@ def main():
             print(f"错误: 不支持的文件类型 {target.suffix}。支持: {SUPPORTED_EXTENSIONS}", file=sys.stderr)
             sys.exit(1)
 
-    orchestrator = OrchestratorAgent(output_dir=args.output, max_workers=args.workers)
+    orchestrator = OrchestratorAgent(
+        output_dir=args.output,
+        max_workers=args.workers,
+        include_paths=args.include_path,
+    )
 
     if target.is_file():
         result = orchestrator.run(str(target), function_filter=args.function)
