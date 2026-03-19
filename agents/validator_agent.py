@@ -109,8 +109,9 @@ def test_placeholder():
     pass
 """
 
-    def run_cpp(self, test_code: str, source_file: str) -> dict:
-        """Validate C++ test code with basic checks"""
+    def run_cpp(self, test_code: str, source_file: str, run_gtest: bool = False,
+                include_paths: list = None) -> dict:
+        """Validate C++ test code: basic checks + optional gtest compile & run"""
         print(f"  [ValidatorAgent] Validating C++ test code...")
 
         check = self._check_cpp_basic(test_code)
@@ -124,14 +125,74 @@ def test_placeholder():
                 "final_code": self._make_cpp_fallback(source_file),
             }
 
-        print(f"  [ValidatorAgent] C++ basic validation passed")
+        if not run_gtest:
+            print(f"  [ValidatorAgent] C++ basic validation passed (skipping gtest)")
+            return {
+                "syntax_ok": True,
+                "syntax_error": None,
+                "pytest_passed": None,
+                "pytest_output": "跳过 gtest 执行验证",
+                "final_code": test_code,
+            }
+
+        gtest_result = self._run_gtest(test_code, source_file, include_paths=include_paths)
+        print(f"  [ValidatorAgent] gtest {'通过' if gtest_result['passed'] else '失败'}")
         return {
             "syntax_ok": True,
             "syntax_error": None,
-            "pytest_passed": None,
-            "pytest_output": "C++ validation passed (basic checks only)",
+            "pytest_passed": gtest_result["passed"],
+            "pytest_output": gtest_result["output"],
             "final_code": test_code,
         }
+
+    def _run_gtest(self, test_code: str, source_file: str, include_paths: list = None) -> dict:
+        """Compile and run gtest test code"""
+        source_dir = str(Path(source_file).parent.resolve())
+
+        with tempfile.NamedTemporaryFile(
+            mode="w", suffix=".cpp", prefix="testgenius_gtest_",
+            delete=False, encoding="utf-8", dir=source_dir,
+        ) as f:
+            f.write(test_code)
+            tmp_src = f.name
+
+        tmp_bin = tmp_src.replace(".cpp", "")
+
+        try:
+            # Compile
+            cmd = ["g++", "-std=c++17", "-o", tmp_bin, tmp_src,
+                   "-I", source_dir]
+            for p in (include_paths or []):
+                cmd.extend(["-I", p])
+            cmd.extend(["-lgtest", "-lgtest_main", "-pthread"])
+            compile_result = subprocess.run(
+                cmd,
+                capture_output=True, text=True, timeout=30, cwd=source_dir,
+            )
+            if compile_result.returncode != 0:
+                return {
+                    "passed": False,
+                    "output": "编译失败:\n" + compile_result.stderr,
+                }
+
+            # Run
+            run_result = subprocess.run(
+                [tmp_bin], capture_output=True, text=True, timeout=30, cwd=source_dir,
+            )
+            passed = run_result.returncode == 0
+            output = run_result.stdout + run_result.stderr
+            return {"passed": passed, "output": output}
+
+        except subprocess.TimeoutExpired:
+            return {"passed": False, "output": "gtest 执行超时（30秒）"}
+        except FileNotFoundError:
+            return {"passed": False, "output": "g++ 未找到，无法编译"}
+        finally:
+            for p in [tmp_src, tmp_bin]:
+                try:
+                    os.unlink(p)
+                except OSError:
+                    pass
 
     def _check_cpp_basic(self, code: str) -> dict:
         """Basic C++ syntax check: brace matching + TEST macro presence"""

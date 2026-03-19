@@ -4,6 +4,7 @@ TestGenius Flask Web Server
 """
 import os
 import sys
+import time
 import tempfile
 from pathlib import Path
 
@@ -33,12 +34,12 @@ BROWSE_ROOT = Path(os.environ.get("TESTGENIUS_BROWSE_ROOT", str(PROJECT_ROOT))).
 
 app = Flask(__name__, static_folder=str(PROJECT_ROOT))
 
-# CORS: 仅在 debug 模式下全开放，否则限制为 localhost
+# CORS: 允许 localhost 和 file:// 协议（origin=null）访问
 _debug_mode = os.environ.get("FLASK_DEBUG", "0") == "1"
 if _debug_mode:
     CORS(app)
 else:
-    CORS(app, origins=["http://localhost:*", "http://127.0.0.1:*"])
+    CORS(app, origins=["http://localhost:*", "http://127.0.0.1:*", "null"])
 
 
 # ─── 安全工具函数 ─────────────────────────────────────────────────────────────
@@ -115,12 +116,15 @@ def analyze():
 
 @app.route("/api/generate", methods=["POST"])
 def generate():
-    """完整流程：解析 → 生成 → 验证，返回生成的测试代码。"""
+    """完整流程：解析 → 生成 → 验证，返回生成的测试代码和指标。"""
     data = request.get_json(force=True, silent=True) or {}
     code = data.get("code", "").strip()
     filename = data.get("filename", "sample.py") or "sample.py"
     workers = int(data.get("workers", 5))
     workers = max(1, min(10, workers))
+    run_pytest = bool(data.get("run_pytest", False))
+    include_paths = data.get("include_paths", []) or []
+    function_filter = data.get("function_filter", []) or []
 
     if not code:
         return jsonify({"success": False, "error": "代码不能为空"}), 400
@@ -148,26 +152,44 @@ def generate():
             orchestrator = OrchestratorAgent(
                 output_dir=str(TESTS_DIR),
                 max_workers=workers,
+                run_pytest=run_pytest,
+                include_paths=include_paths,
             )
-            result = orchestrator.run(str(src_file))
+            # 重置 token 计数并计时
+            orchestrator.client.reset_usage()
+            t_start = time.time()
+
+            result = orchestrator.run(str(src_file), function_filter=function_filter or None)
+
+            elapsed = round(time.time() - t_start, 2)
+            token_usage = orchestrator.client.get_usage()
 
             test_code = ""
             if result.get("test_file"):
                 test_code = _read_test_file(result["test_file"])
 
+            # 解析函数总数（用于覆盖率计算）
+            functions_total = 0
             functions = []
             if not is_cpp:
                 try:
                     parser = PythonASTParser()
                     fns, _ = parser.parse_source(code)
                     functions = [_function_info_to_dict(fn) for fn in fns]
+                    functions_total = len(fns)
                 except Exception:
                     pass
+            else:
+                functions_total = result.get("functions_processed", 0)
 
             details = result.get("details", [])
             passed = sum(1 for d in details if d.get("pytest_passed") is True)
             skipped = sum(1 for d in details if d.get("pytest_passed") is None)
             failed = len(details) - passed - skipped
+            functions_tested = result.get("functions_processed", len(details))
+
+            # 覆盖率
+            func_coverage = round(functions_tested / functions_total * 100, 1) if functions_total > 0 else 0
 
             return jsonify({
                 "success": result.get("status") != "error",
@@ -181,6 +203,18 @@ def generate():
                     "skipped": skipped,
                 },
                 "details": details,
+                "metrics": {
+                    "total_time_s": elapsed,
+                    "input_tokens": token_usage["input_tokens"],
+                    "output_tokens": token_usage["output_tokens"],
+                    "cache_creation_input_tokens": token_usage["cache_creation_input_tokens"],
+                    "cache_read_input_tokens": token_usage["cache_read_input_tokens"],
+                    "total_tokens": token_usage["total_tokens"],
+                    "functions_total": functions_total,
+                    "functions_tested": functions_tested,
+                    "function_coverage_pct": func_coverage,
+                    "model": orchestrator.client.model,
+                },
             })
 
         except Exception as e:

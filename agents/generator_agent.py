@@ -52,7 +52,12 @@ class GeneratorAgent:
             module_name=module_name,
         )
 
-        code = self.client.chat(BATCH_SYSTEM, user_prompt, max_tokens=4096)
+        code = self.client.chat(
+            BATCH_SYSTEM,
+            user_prompt,
+            max_tokens=4096,
+            trace={"pipeline": "python", "mode": "batch", "source_file": source_file},
+        )
         code = self._clean_code(code)
         print(f"  [GeneratorAgent] 批量生成完成，代码长度: {len(code)} 字符")
         return code
@@ -92,7 +97,12 @@ class GeneratorAgent:
             imports=imports_text,
         )
 
-        code = self.client.chat(COMBINED_SYSTEM, user_prompt, max_tokens=8192)
+        code = self.client.chat(
+            COMBINED_SYSTEM,
+            user_prompt,
+            max_tokens=8192,
+            trace={"pipeline": "python", "mode": "direct", "source_file": source_file, "function": fn_label},
+        )
         code = self._clean_code(code)
         print(f"  [GeneratorAgent] 生成完成，代码长度: {len(code)} 字符")
         return code
@@ -130,7 +140,12 @@ class GeneratorAgent:
             scenario_count=max(scenario_count, 1),
         )
 
-        code = self.client.chat(GENERATION_SYSTEM, user_prompt, max_tokens=8192)
+        code = self.client.chat(
+            GENERATION_SYSTEM,
+            user_prompt,
+            max_tokens=8192,
+            trace={"pipeline": "python", "mode": "single", "source_file": source_file, "function": fn.name},
+        )
         code = self._clean_code(code)
         print(f"  [GeneratorAgent] 生成完成，代码长度: {len(code)} 字符")
         return code

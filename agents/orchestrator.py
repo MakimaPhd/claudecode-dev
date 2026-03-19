@@ -105,12 +105,27 @@ class OrchestratorAgent:
             print("[Orchestrator] 未发现可测试的函数，跳过")
             return {"file": file_path, "status": "skipped", "reason": "no functions found"}
 
-        # Phase 3: 批量生成
+        # Phase 3: 批量生成（含依赖上下文）
         print(f"\n[Orchestrator] 为 {len(functions)} 个函数生成测试")
-        test_code = self.cpp_generator.run_batch(functions, file_path, includes=includes)
+        dependency_context = ""
+        if self.include_paths:
+            try:
+                from core.include_resolver import IncludeResolver, DependencyContextBuilder
+                resolver = IncludeResolver(include_paths=self.include_paths)
+                builder = DependencyContextBuilder(resolver)
+                dependency_context = builder.build_context(file_path)
+                if dependency_context:
+                    print(f"[Orchestrator] 依赖上下文: {len(dependency_context)} 字符")
+            except Exception as e:
+                print(f"[Orchestrator] 依赖上下文构建失败: {e}")
+        test_code = self.cpp_generator.run_batch(
+            functions, file_path, includes=includes,
+            dependency_context=dependency_context,
+        )
 
         # Phase 4: 验证 + 条件写文件
-        validation = self.validator.run_cpp(test_code, file_path)
+        validation = self.validator.run_cpp(test_code, file_path, run_gtest=self.run_pytest,
+                                            include_paths=self.include_paths)
         final_code = validation["final_code"]
 
         if not validation["syntax_ok"]:

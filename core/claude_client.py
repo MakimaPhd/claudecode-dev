@@ -23,6 +23,24 @@ class ClaudeClient:
             timeout=120.0,
         )
         self.model = os.environ.get("CLAUDE_MODEL", "claude-sonnet-4-6")
+        # 累计 token 统计
+        self._usage_lock = Lock()
+        self._accumulated_usage = {"input_tokens": 0, "output_tokens": 0,
+                                   "cache_creation_input_tokens": 0,
+                                   "cache_read_input_tokens": 0}
+
+    def reset_usage(self):
+        """重置累计 token 统计"""
+        with self._usage_lock:
+            for k in self._accumulated_usage:
+                self._accumulated_usage[k] = 0
+
+    def get_usage(self) -> dict:
+        """获取累计 token 统计"""
+        with self._usage_lock:
+            u = dict(self._accumulated_usage)
+            u["total_tokens"] = u["input_tokens"] + u["output_tokens"]
+            return u
 
     def chat(self, system: str, user: str, max_tokens: int = 4096, trace: dict | None = None) -> str:
         """带指数退避重试的单轮对话调用"""
@@ -47,11 +65,7 @@ class ClaudeClient:
         raise RuntimeError(f"Claude API 调用在 {_MAX_RETRIES} 次重试后仍失败: {last_exc}") from last_exc
 
     def _log_usage(self, response, trace: dict | None = None):
-        """将 Anthropic usage 写入 JSONL，供后续统计 token 消耗"""
-        log_path = os.environ.get("TESTGENIUS_TOKEN_LOG")
-        if not log_path:
-            return
-
+        """将 Anthropic usage 写入 JSONL 并累计到内存统计"""
         usage = getattr(response, "usage", None)
         if usage is None:
             return
@@ -60,6 +74,18 @@ class ClaudeClient:
         output_tokens = int(getattr(usage, "output_tokens", 0) or 0)
         cache_creation_input_tokens = int(getattr(usage, "cache_creation_input_tokens", 0) or 0)
         cache_read_input_tokens = int(getattr(usage, "cache_read_input_tokens", 0) or 0)
+
+        # 累计到内存
+        with self._usage_lock:
+            self._accumulated_usage["input_tokens"] += input_tokens
+            self._accumulated_usage["output_tokens"] += output_tokens
+            self._accumulated_usage["cache_creation_input_tokens"] += cache_creation_input_tokens
+            self._accumulated_usage["cache_read_input_tokens"] += cache_read_input_tokens
+
+        # 写入日志文件
+        log_path = os.environ.get("TESTGENIUS_TOKEN_LOG")
+        if not log_path:
+            return
 
         record = {
             "timestamp": datetime.now(timezone.utc).isoformat(),

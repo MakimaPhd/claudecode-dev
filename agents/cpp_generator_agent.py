@@ -64,7 +64,12 @@ class CppGeneratorAgent:
             source_code=source_code,
         )
 
-        code = self.client.chat(CPP_COMBINED_SYSTEM, user_prompt, max_tokens=8192)
+        code = self.client.chat(
+            CPP_COMBINED_SYSTEM,
+            user_prompt,
+            max_tokens=8192,
+            trace={"pipeline": "cpp", "mode": "legacy", "source_file": source_file},
+        )
         code = self._clean_code(code)
 
         print(f"  [CppGeneratorAgent] done, code length: {len(code)} chars")
@@ -127,6 +132,8 @@ class CppGeneratorAgent:
                 includes=includes,
                 dependency_context=dependency_context,
                 system_prompt=system_prompt,
+                chunk_index=1,
+                chunk_total=1,
             )
             return self._clean_code(code)
 
@@ -148,6 +155,8 @@ class CppGeneratorAgent:
                 includes=includes,
                 dependency_context=dependency_context,
                 system_prompt=system_prompt,
+                chunk_index=idx,
+                chunk_total=len(chunks),
             )
             code_parts.append(self._clean_code(part))
 
@@ -164,6 +173,8 @@ class CppGeneratorAgent:
         includes: list,
         dependency_context: str,
         system_prompt: str,
+        chunk_index: int,
+        chunk_total: int,
     ) -> str:
         """Build the prompt for one chunk of functions and call the API."""
         path = Path(source_file)
@@ -199,7 +210,19 @@ class CppGeneratorAgent:
             extra_includes=extra_includes,
         )
 
-        return self.client.chat(system_prompt, user_prompt, max_tokens=16384)
+        return self.client.chat(
+            system_prompt,
+            user_prompt,
+            max_tokens=16384,
+            trace={
+                "pipeline": "cpp",
+                "mode": "batch_chunk",
+                "source_file": source_file,
+                "chunk_index": chunk_index,
+                "chunk_total": chunk_total,
+                "functions_in_chunk": len(functions),
+            },
+        )
 
     def _format_function_info(self, fn: FunctionInfo, index: int) -> str:
         """
