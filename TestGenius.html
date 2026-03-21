@@ -65,6 +65,56 @@
     .tree-back{display:flex;align-items:center;gap:6px;padding:5px 14px;font-size:.78rem;cursor:pointer;color:var(--text-muted);border-bottom:1px solid var(--border);background:var(--surface-2)}
     .tree-back:hover{color:var(--primary)}
 
+    /* Function Search */
+    .fn-search-section{border-top:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;max-height:50%}
+    .project-fn-search{border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:12px 14px 10px;max-height:none;background:linear-gradient(180deg,#fbfcff 0%, #f7f8fc 100%);position:relative;z-index:20;pointer-events:auto}
+    .fn-search-header{padding:10px 14px 8px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);flex-shrink:0}
+    .project-fn-search .fn-search-header{padding:0 0 8px}
+    .project-fn-search .fn-search-bar{padding:0 0 8px;position:relative;z-index:21;pointer-events:auto}
+    .project-fn-search .fn-search-results{max-height:220px;padding:0;position:relative;z-index:21;pointer-events:auto}
+    .project-fn-search .fn-search-gen-bar{padding:8px 0 0}
+    .fn-search-tip{font-size:.74rem;line-height:1.5;color:var(--text-muted);padding:0 0 8px}
+    .fn-search-bar{padding:0 10px 8px;display:flex;gap:6px;flex-shrink:0}
+    .fn-search-bar input{flex:1;border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:.78rem;color:var(--text);background:var(--bg);outline:none;min-width:0}
+    .fn-search-bar input:focus{border-color:var(--primary)}
+    .fn-search-bar button{padding:4px 10px;border:1px solid var(--primary);border-radius:6px;background:var(--primary);color:#fff;font-size:.75rem;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background .12s}
+    .fn-search-bar button:hover{background:var(--primary-h)}
+    .fn-search-bar button:disabled{opacity:.5;cursor:not-allowed}
+    .fn-search-results{overflow-y:auto;max-height:300px;padding:0 6px 6px}
+    .fn-search-empty{padding:12px 14px;font-size:.78rem;color:var(--text-muted);text-align:center}
+    .fn-search-loading{padding:12px 14px;font-size:.78rem;color:var(--text-muted);display:flex;align-items:center;gap:8px}
+    .fn-search-item{display:flex;align-items:flex-start;gap:6px;padding:5px 8px;font-size:.78rem;border-radius:6px;cursor:pointer;transition:background .1s}
+    .fn-search-item:hover{background:var(--primary-light)}
+    .fn-search-item input[type="checkbox"]{margin-top:3px;flex-shrink:0;cursor:pointer}
+    .fn-search-item-info{flex:1;min-width:0;overflow:hidden}
+    .fn-search-item-name{font-family:"JetBrains Mono","Fira Code",monospace;font-size:.78rem;color:var(--text);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .fn-search-item-path{font-size:.68rem;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .fn-search-item-signature{font-size:.68rem;color:var(--secondary);font-family:"JetBrains Mono","Fira Code",monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .fn-search-item-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .fn-search-item-line{font-size:.68rem;color:var(--text-muted);flex-shrink:0;white-space:nowrap}
+    .fn-search-gen-bar{padding:6px 10px;flex-shrink:0}
+    .fn-search-gen-bar button{width:100%;padding:6px 12px;border:none;border-radius:6px;background:var(--primary);color:#fff;font-size:.78rem;font-weight:600;cursor:pointer;transition:background .12s}
+    .fn-search-gen-bar button:hover{background:var(--primary-h)}
+    .fn-search-gen-bar button:disabled{opacity:.5;cursor:not-allowed}
+    .project-fn-search input,.project-fn-search button,.project-fn-search label,.project-fn-search .fn-search-item{position:relative;z-index:22;pointer-events:auto}
+    .project-fn-search-launch{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .project-fn-search-inline{display:flex;gap:8px;align-items:center;flex:1;min-width:0}
+    .project-fn-search-inline input{flex:1;min-width:0;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:.8rem;background:#fff;color:var(--text)}
+    .project-fn-search-inline input:focus{border-color:var(--primary)}
+    .project-fn-search-cta{padding:8px 14px;border:none;border-radius:8px;background:var(--primary);color:#fff;font-size:.8rem;font-weight:600;cursor:pointer;box-shadow:0 1px 4px rgba(79,110,247,.28)}
+    .project-fn-search-cta:hover{background:var(--primary-h)}
+    .search-modal{display:none;position:fixed;inset:0;background:rgba(17,24,39,.36);backdrop-filter:blur(2px);z-index:1000;align-items:center;justify-content:center;padding:24px}
+    .search-modal.visible{display:flex}
+    .search-modal-card{width:min(820px,100%);max-height:min(78vh,760px);background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:0 24px 64px rgba(15,23,42,.24);display:flex;flex-direction:column;overflow:hidden}
+    .search-modal-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 10px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,#f9fbff 0%, #f4f7fb 100%)}
+    .search-modal-title{font-size:1rem;font-weight:700;color:var(--text)}
+    .search-modal-desc{font-size:.78rem;color:var(--text-muted);margin-top:4px}
+    .search-modal-close{padding:4px 10px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text-2);cursor:pointer}
+    .search-modal-body{padding:14px 18px 18px;display:flex;flex-direction:column;gap:10px;min-height:0}
+    .search-modal .fn-search-bar{padding:0}
+    .search-modal .fn-search-results{max-height:none;flex:1;min-height:180px;padding:0}
+    .search-modal .fn-search-gen-bar{padding:0}
+
     /* Panels */
     .panel{display:flex;flex-direction:column;overflow:hidden;background:var(--surface)}
     .panel-left{width:42%;min-width:280px;border-right:1px solid var(--border)}
@@ -282,6 +332,18 @@
         <span class="fi-path" id="fi-path">未选择文件 — 请从左侧选择或直接粘贴代码</span>
         <span class="fi-badge" id="fi-lang" style="display:none">Python</span>
       </div>
+      <div class="fn-search-section project-fn-search">
+          <div class="fn-search-header">🔎 按项目函数生成测试</div>
+          <div class="project-fn-search-launch">
+            <div style="flex:1;min-width:0">
+              <div class="fn-search-tip" style="padding:0 0 8px 0;margin:0">先在左侧文件浏览器中打开项目目录，再输入函数名搜索并直接生成测试。</div>
+              <div class="project-fn-search-inline">
+                <input type="text" id="fn-search-quick-input" autocomplete="off" spellcheck="false" placeholder="输入函数名，如 norm / parse / calculate" onkeydown="if(event.key==='Enter')openFunctionSearchFromQuick()" />
+                <button class="project-fn-search-cta" type="button" onclick="openFunctionSearchFromQuick()">搜索函数</button>
+              </div>
+            </div>
+          </div>
+        </div>
       <div class="code-drop-zone" id="drop-zone">
         <textarea id="code-input" spellcheck="false"
           placeholder="在此粘贴 Python / C++ 代码，或从左侧文件树选择文件，或拖拽源文件到此区域…"></textarea>
@@ -396,12 +458,35 @@
     </div>
   </main>
 
+  <div class="search-modal" id="function-search-modal" onclick="if(event.target===this) closeFunctionSearchModal()">
+    <div class="search-modal-card">
+      <div class="search-modal-header">
+        <div>
+          <div class="search-modal-title">按项目函数生成测试</div>
+          <div class="search-modal-desc">输入函数名并搜索整个项目，勾选目标函数后直接生成测试。</div>
+        </div>
+        <button class="search-modal-close" type="button" onclick="closeFunctionSearchModal()">关闭</button>
+      </div>
+      <div class="search-modal-body">
+        <div class="fn-search-bar">
+          <input type="text" id="fn-search-input" autocomplete="off" spellcheck="false" placeholder="搜索整个项目中的函数名，如 norm / parse / calculate" onkeydown="if(event.key==='Enter')searchFunctions()" />
+          <button id="fn-search-btn" type="button" onclick="searchFunctions()">搜索</button>
+        </div>
+        <div class="fn-search-results" id="fn-search-results"></div>
+        <div class="fn-search-gen-bar" id="fn-search-gen-bar" style="display:none">
+          <button id="fn-search-gen-btn" type="button" onclick="generateForSearched()" disabled>为选中函数生成测试</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:5000' : '';
+    const API_BASE = window.location.protocol === 'file:' ? 'http://127.0.0.1:5000' : '';
     const SUPPORTED_EXT = ['.py','.c','.cpp','.h','.hpp','.cc','.cxx'];
     const CPP_EXT = ['.c','.cpp','.h','.hpp','.cc','.cxx'];
 
     let lastTestCode = "", lastFilename = "test_sample.py", lastLang = "python";
+    let lastReportSource = "";
     let lastMetrics = null, lastStats = null, lastDetails = [], lastFunctions = [];
     let currentPath = "", allTreeItems = [], sidebarOpen = true;
 
@@ -427,6 +512,38 @@
       document.getElementById('include-paths-row').style.display = lang === 'cpp' ? 'flex' : 'none';
     }
 
+    function openFunctionSearchModal() {
+      const modal = document.getElementById("function-search-modal");
+      modal.classList.add("visible");
+      setTimeout(() => {
+        const input = document.getElementById("fn-search-input");
+        if (input) { input.focus(); input.select(); }
+      }, 0);
+    }
+
+    function openFunctionSearchFromQuick() {
+      const quickInput = document.getElementById("fn-search-quick-input");
+      const modalInput = document.getElementById("fn-search-input");
+      const query = quickInput ? quickInput.value.trim() : "";
+      if (modalInput) modalInput.value = query;
+      openFunctionSearchModal();
+      if (query) {
+        setTimeout(() => searchFunctions(), 0);
+      }
+    }
+
+    function closeFunctionSearchModal() {
+      document.getElementById("function-search-modal").classList.remove("visible");
+    }
+
+    function getApiErrorMessage(err, fallback) {
+      const msg = err && err.message ? String(err.message) : "";
+      if (/Failed to fetch|NetworkError|Load failed|fetch/i.test(msg)) {
+        return fallback + "；请确认后端服务已启动（`python3 server.py`）并监听 127.0.0.1:5000";
+      }
+      return fallback + (msg ? "：" + msg : "");
+    }
+
     /* ── Health ── */
     async function checkHealth() {
       const b = document.getElementById("health-badge");
@@ -436,7 +553,7 @@
         if (d.status === "ok" && d.api_key_configured) { b.textContent = "✓ 服务正常"; b.className = "ok"; }
         else if (d.status === "ok") { b.textContent = "⚠ 未配置 API Key"; b.className = "err"; }
         else { b.textContent = "✗ 服务异常"; b.className = "err"; }
-      } catch { b.textContent = "✗ 无法连接"; b.className = "err"; }
+      } catch { b.textContent = "✗ 后端未连接"; b.className = "err"; }
     }
 
     /* ── File Browser ── */
@@ -451,7 +568,7 @@
         if (!d.success) { tree.innerHTML = '<div class="tree-empty">⚠ ' + esc(d.error) + '</div>'; return; }
         currentPath = d.path; allTreeItems = d.items;
         renderBreadcrumb(d.path); renderTree(d.items, d.parent);
-      } catch (e) { tree.innerHTML = '<div class="tree-empty">加载失败: ' + esc(e.message) + '</div>'; }
+      } catch (e) { tree.innerHTML = '<div class="tree-empty">⚠ ' + esc(getApiErrorMessage(e, "文件浏览器加载失败")) + '</div>'; }
     }
 
     function renderBreadcrumb(p) {
@@ -506,7 +623,7 @@
         document.getElementById("fi-path").textContent = d.path;
         updateLangBadge(d.filename);
         document.querySelectorAll(".tree-item").forEach(el => el.classList.toggle("active", el.dataset.name === filename));
-      } catch (e) { alert("读取文件失败: " + e.message); }
+      } catch (e) { alert(getApiErrorMessage(e, "读取文件失败")); }
     }
 
     function toggleSidebar() {
@@ -622,6 +739,93 @@
     function escA(s) { return String(s).replace(/"/g,"&quot;"); }
     function fmtSize(b) { return b < 1024 ? b + " B" : b < 1048576 ? (b/1024).toFixed(1) + " KB" : (b/1048576).toFixed(1) + " MB"; }
     function fmtNum(n) { return n >= 1e6 ? (n/1e6).toFixed(1)+"M" : n >= 1e3 ? (n/1e3).toFixed(1)+"K" : String(n); }
+    function formatLineRange(startLine, endLine) {
+      const s = startLine != null ? String(startLine) : "?";
+      const e = endLine != null ? String(endLine) : "?";
+      return s === e ? ("L" + s) : ("L" + s + "-" + e);
+    }
+    function buildQualifiedName(fn) {
+      if (!fn) return "";
+      if (fn.qualified_name) return String(fn.qualified_name);
+      const parts = [];
+      if (fn.namespace) parts.push(fn.namespace);
+      if (fn.class_name) parts.push(fn.class_name);
+      if (fn.name) parts.push(fn.name);
+      return parts.join("::");
+    }
+    function formatParams(params) {
+      if (!Array.isArray(params) || !params.length) return "";
+      return params.map(p => {
+        let v = p.name || "";
+        if (p.type) v += ": " + p.type;
+        if (p.default != null) v += " = " + p.default;
+        return v;
+      }).join(", ");
+    }
+    function buildSignature(fn) {
+      if (!fn) return "";
+      if (fn.signature) return String(fn.signature);
+      return "(" + formatParams(fn.params || []) + ")";
+    }
+    function getLegacyFunctionName(fn) {
+      if (!fn) return "";
+      return fn.class_name ? (fn.class_name + "." + fn.name) : (fn.name || "");
+    }
+    function normalizeTargetFunction(raw, fallbackFilePath) {
+      const src = raw || {};
+      const out = {};
+      const keep = [
+        "function_id", "file_path", "relative_path", "name", "class_name",
+        "namespace", "qualified_name", "signature", "start_line", "end_line", "return_type"
+      ];
+      keep.forEach(k => {
+        if (src[k] !== undefined && src[k] !== null && src[k] !== "") out[k] = src[k];
+      });
+      if (!out.file_path && fallbackFilePath) out.file_path = fallbackFilePath;
+      if (!out.qualified_name) {
+        const qn = buildQualifiedName(src);
+        if (qn) out.qualified_name = qn;
+      }
+      if (!out.signature) {
+        const sig = buildSignature(src);
+        if (sig) out.signature = sig;
+      }
+      if (!out.name && src.name) out.name = src.name;
+      if (out.start_line == null && src.start_line != null) out.start_line = src.start_line;
+      if (out.end_line == null && src.end_line != null) out.end_line = src.end_line;
+      if (!out.function_id && out.file_path && out.name && out.start_line != null) {
+        out.function_id = [
+          out.file_path,
+          out.qualified_name || out.name,
+          out.start_line,
+          out.end_line != null ? out.end_line : ""
+        ].join("#");
+      }
+      return out;
+    }
+    function getSelectedFunctionSelection() {
+      const cbs = document.querySelectorAll(".fn-cb:checked");
+      if (!cbs.length) return { target_functions: [], function_filter: [] };
+      const targetFunctions = [];
+      const legacyNames = [];
+      cbs.forEach(cb => {
+        const idx = parseInt(cb.dataset.idx, 10);
+        if (Number.isNaN(idx) || !lastFunctions[idx]) return;
+        const fn = lastFunctions[idx];
+        targetFunctions.push(normalizeTargetFunction(fn));
+        const legacy = getLegacyFunctionName(fn);
+        if (legacy) legacyNames.push(legacy);
+      });
+      return {
+        target_functions: targetFunctions,
+        function_filter: Array.from(new Set(legacyNames)),
+      };
+    }
+    function getReportTestLabel(lang) {
+      if (lang === "cpp") return "gtest";
+      if (lang === "python") return "pytest";
+      return "测试";
+    }
 
     function showError(msg) {
       document.getElementById("functions-list").innerHTML = '<div class="error-box">❌ 错误\n\n' + esc(msg) + '</div>';
@@ -666,24 +870,34 @@
         lastFunctions = d.functions || [];
         renderFunctions(d.functions);
         document.querySelector('[data-tab="tab-functions"]').click();
-      } catch (e) { hideLoading(); showError(e.message); }
+      } catch (e) { hideLoading(); showError(getApiErrorMessage(e, "代码分析失败")); }
     }
 
     /* ── Generate ── */
     async function runGenerate() {
       const code = getCode();
       if (!code) { alert("请先输入或加载源代码"); return; }
+      const selected = getSelectedFunctionSelection();
       showLoading("正在生成测试用例…", true);
       setStep(0);
       [0,1400,3200,5000].forEach((d,i) => setTimeout(() => setStep(i), d));
       try {
         const d = await (await fetch(API_BASE + "/api/generate", {
           method: "POST", headers: {"Content-Type":"application/json"},
-          body: JSON.stringify({ code, filename: getFilename(), workers: getWorkers(), run_pytest: getRunPytest(), include_paths: getIncludePaths(), function_filter: getSelectedFunctions() }),
+          body: JSON.stringify({
+            code,
+            filename: getFilename(),
+            workers: getWorkers(),
+            run_pytest: getRunPytest(),
+            include_paths: getIncludePaths(),
+            target_functions: selected.target_functions,
+            function_filter: selected.function_filter,
+          }),
         })).json();
         hideLoading();
         if (!d.success) { showError(d.error || "未知错误"); return; }
         lastLang = d.lang || detectLang(getFilename());
+        lastReportSource = getFilename();
         lastFunctions = d.functions || [];
         lastDetails = d.details || [];
         renderFunctions(d.functions);
@@ -692,7 +906,7 @@
         updateMetrics(d.metrics, d.stats);
         renderReport(d);
         if (d.test_code) document.querySelector('[data-tab="tab-code"]').click();
-      } catch (e) { hideLoading(); showError(e.message); }
+      } catch (e) { hideLoading(); showError(getApiErrorMessage(e, "生成测试失败")); }
     }
 
     /* ── Render Functions ── */
@@ -702,12 +916,13 @@
       if (!fns || !fns.length) { c.innerHTML = '<div class="empty-state"><div class="es-icon">🤷</div><div class="es-title">未发现函数</div><div class="es-desc">请确认代码中包含函数定义</div></div>'; return; }
       let h = '<div class="fn-select-bar"><label class="checkbox-label"><input type="checkbox" id="fn-select-all" checked onchange="toggleAllFns(this.checked)" /><span class="checkbox-custom"></span><span>全选</span></label><span class="fn-select-hint" id="fn-select-hint">' + fns.length + '/' + fns.length + ' 已选</span></div>';
       h += fns.map((fn, i) => {
-        const name = fn.class_name ? fn.class_name + '.' + fn.name : fn.name;
-        const ps = (fn.params||[]).map(p => { let s = p.name||''; if(p.type) s += ': '+p.type; if(p.default!=null) s += ' = '+p.default; return s; }).join(", ");
+        const name = buildQualifiedName(fn) || getLegacyFunctionName(fn) || fn.name || ("fn_" + i);
+        const ps = formatParams(fn.params || []);
         const cb = fn.class_name ? '<span class="badge badge-class">' + esc(fn.class_name) + '</span>' : '';
         const mb = fn.class_name ? '<span class="badge badge-method">方法</span>' : '';
-        return '<div class="fn-card"><div class="fn-card-header"><label class="fn-check"><input type="checkbox" class="fn-cb" data-fn="' + escA(name) + '" checked onchange="updateFnSelectHint()" /><span class="checkbox-custom"></span></label><span class="fn-name">' + esc(name) + '()</span><div class="fn-meta">' + cb + mb
-          + '<span class="badge badge-lines">L' + fn.start_line + '–' + fn.end_line + '</span></div></div>'
+        const ns = fn.namespace ? '<span class="badge badge-lines">' + esc(fn.namespace) + '</span>' : '';
+        return '<div class="fn-card"><div class="fn-card-header"><label class="fn-check"><input type="checkbox" class="fn-cb" data-idx="' + i + '" checked onchange="updateFnSelectHint()" /><span class="checkbox-custom"></span></label><span class="fn-name">' + esc(name) + '</span><div class="fn-meta">' + cb + mb + ns
+          + '<span class="badge badge-lines">' + esc(formatLineRange(fn.start_line, fn.end_line)) + '</span></div></div>'
           + '<div class="fn-params">(' + esc(ps) + ')' + (fn.return_type ? ' → ' + esc(fn.return_type) : '') + '</div>'
           + (fn.docstring ? '<div class="fn-docstring">' + esc(fn.docstring) + '</div>' : '') + '</div>';
       }).join("");
@@ -729,17 +944,18 @@
     }
 
     function getSelectedFunctions() {
-      const cbs = document.querySelectorAll(".fn-cb:checked");
-      if (!cbs.length) return [];
-      return Array.from(cbs).map(cb => cb.dataset.fn);
+      return getSelectedFunctionSelection().function_filter;
     }
 
     /* ── Render Test Code ── */
     function renderTestCode(code, stats, srcFn, lang) {
       lastTestCode = code || "";
       const base = (srcFn || "sample").replace(/\.\w+$/, "");
-      const isCpp = lang === "cpp" || detectLang(srcFn) === "cpp";
-      lastFilename = isCpp ? "test_" + base + ".cpp" : "test_" + base + ".py";
+      const normalizedLang = lang || detectLang(srcFn);
+      const isCpp = normalizedLang === "cpp";
+      const isPy = normalizedLang === "python";
+      const isMixed = normalizedLang === "mixed";
+      lastFilename = isMixed ? "test_multi.txt" : (isCpp ? "test_" + base + ".cpp" : "test_" + base + ".py");
       const emptyEl = document.getElementById("code-empty");
       const filledEl = document.getElementById("code-filled");
       if (!code) { emptyEl.style.display = ""; filledEl.style.display = "none"; return; }
@@ -753,9 +969,9 @@
           + (sk ? '<span class="stat skipped">⊘ ' + sk + ' 未执行</span>' : '');
       }
       const codeEl = document.getElementById("test-code-el");
-      codeEl.className = isCpp ? "language-cpp" : "language-python";
+      codeEl.className = isCpp ? "language-cpp" : (isPy ? "language-python" : "");
       codeEl.textContent = code;
-      if (window.hljs) hljs.highlightElement(codeEl);
+      if (window.hljs && (isCpp || isPy)) hljs.highlightElement(codeEl);
     }
 
     /* ── Render Details ── */
@@ -763,34 +979,39 @@
       const c = document.getElementById("details-list");
       document.getElementById("badge-details").textContent = details.length;
       if (!details.length) { c.innerHTML = '<div class="empty-state"><div class="es-icon">📋</div><div class="es-title">暂无详情</div></div>'; return; }
+      const testLabel = getReportTestLabel(lastLang);
       c.innerHTML = details.map(d => {
         const syn = d.syntax_ok ? '<span class="detail-badge ok">✓ 语法</span>' : '<span class="detail-badge err">✗ 语法</span>';
         let pyt;
-        if (d.pytest_passed === true) pyt = '<span class="detail-badge ok">✓ pytest</span>';
-        else if (d.pytest_passed === false) pyt = '<span class="detail-badge err">✗ pytest</span>';
+        if (d.pytest_passed === true) pyt = '<span class="detail-badge ok">✓ ' + testLabel + '</span>';
+        else if (d.pytest_passed === false) pyt = '<span class="detail-badge err">✗ ' + testLabel + '</span>';
         else pyt = '<span class="detail-badge skip">⊘ 未执行</span>';
         return '<div class="detail-row"><span class="detail-fn">' + esc(d.function) + '</span>' + syn + pyt + '</div>';
       }).join("");
     }
 
     /* ── Render Report ── */
-    function renderReport(data) {
+    function renderReport(data, options = {}) {
       const c = document.getElementById("report-content");
       if (!data || !data.metrics) { c.innerHTML = '<div class="empty-state"><div class="es-icon">📊</div><div class="es-title">暂无报告</div></div>'; return; }
-      const m = data.metrics, s = data.stats || {}, lang = data.lang === "cpp" ? "C/C++" : "Python";
-      const fn = document.getElementById("filename-input").value || "unknown";
+      const m = data.metrics;
+      const lang = data.lang === "cpp" ? "C/C++" : (data.lang === "mixed" ? "Mixed" : "Python");
+      const sourceLabel = options.sourceLabel || lastReportSource || document.getElementById("filename-input").value || "unknown";
+      const fileCount = options.fileCount || 1;
       let h = '<div class="report-container">';
       h += '<div class="report-header"><h3>TestGenius 测试生成报告</h3><button class="btn btn-outline" onclick="copyReport()" style="flex:none;padding:6px 16px">📋 复制 Markdown</button></div>';
       h += '<div class="report-summary">';
       const cards = [
-        ['源文件', fn], ['语言', lang], ['函数总数', m.functions_total||0], ['已测试', m.functions_tested||0],
+        ['源文件', sourceLabel], ['语言', lang], ['函数总数', m.functions_total||0], ['已测试', m.functions_tested||0],
         ['覆盖率', (m.function_coverage_pct||0)+'%'], ['耗时', (m.total_time_s||0)+'s'], ['Token', fmtNum(m.total_tokens||0)], ['模型', m.model||'N/A']
       ];
+      if (fileCount > 1) cards.splice(1, 0, ['文件数', fileCount]);
       for (const [label, val] of cards) h += '<div class="report-card"><div class="report-card-label">' + label + '</div><div class="report-card-value">' + esc(String(val)) + '</div></div>';
       h += '</div>';
       const det = data.details || [];
       if (det.length) {
-        h += '<div class="report-table-wrap"><table class="report-table"><thead><tr><th>函数</th><th>语法</th><th>测试</th></tr></thead><tbody>';
+        const rptTestLabel = getReportTestLabel(data.lang);
+        h += '<div class="report-table-wrap"><table class="report-table"><thead><tr><th>函数</th><th>语法</th><th>' + rptTestLabel + '</th></tr></thead><tbody>';
         for (const d of det) {
           const syn = d.syntax_ok ? '✓' : '✗', synC = d.syntax_ok ? 'ok' : 'err';
           let pyt, pytC;
@@ -807,14 +1028,16 @@
 
     function generateMarkdownReport() {
       if (!lastMetrics) return "";
-      const m = lastMetrics, fn = document.getElementById("filename-input").value || "unknown";
-      const lang = lastLang === "cpp" ? "C/C++" : "Python";
+      const m = lastMetrics;
+      const source = lastReportSource || document.getElementById("filename-input").value || "unknown";
+      const lang = lastLang === "cpp" ? "C/C++" : (lastLang === "mixed" ? "Mixed" : "Python");
+      const mdTestLabel = getReportTestLabel(lastLang);
       let md = "# TestGenius 测试生成报告\n\n## 基本信息\n\n| 项目 | 值 |\n|------|----|\n";
-      md += "| 源文件 | " + fn + " |\n| 语言 | " + lang + " |\n| 函数总数 | " + (m.functions_total||0) + " |\n| 已测试 | " + (m.functions_tested||0) + " |\n| 覆盖率 | " + (m.function_coverage_pct||0) + "% |\n| 模型 | " + (m.model||'N/A') + " |\n\n";
+      md += "| 源文件 | " + source + " |\n| 语言 | " + lang + " |\n| 函数总数 | " + (m.functions_total||0) + " |\n| 已测试 | " + (m.functions_tested||0) + " |\n| 覆盖率 | " + (m.function_coverage_pct||0) + "% |\n| 模型 | " + (m.model||'N/A') + " |\n\n";
       md += "## 性能指标\n\n| 指标 | 值 |\n|------|----|\n";
       md += "| 总耗时 | " + (m.total_time_s||0) + "s |\n| 输入 Token | " + (m.input_tokens||0) + " |\n| 输出 Token | " + (m.output_tokens||0) + " |\n| 总 Token | " + (m.total_tokens||0) + " |\n\n";
       if (lastDetails.length) {
-        md += "## 函数明细\n\n| 函数 | 语法 | 测试 |\n|------|------|------|\n";
+        md += "## 函数明细\n\n| 函数 | 语法 | " + mdTestLabel + " |\n|------|------|------|\n";
         for (const d of lastDetails) {
           md += "| " + d.function + " | " + (d.syntax_ok?'✓':'✗') + " | " + (d.pytest_passed===true?'✓ 通过':d.pytest_passed===false?'✗ 失败':'⊘ 未执行') + " |\n";
         }
@@ -843,6 +1066,216 @@
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([lastTestCode], {type:"text/plain;charset=utf-8"}));
       a.download = lastFilename; a.click();
+    }
+
+    /* ── Function Search ── */
+    let fnSearchResults = [];
+
+    async function searchFunctions() {
+      const query = document.getElementById("fn-search-input").value.trim();
+      if (!query) return;
+      if (!currentPath) { alert("请先在文件浏览器中打开一个目录"); return; }
+      const btn = document.getElementById("fn-search-btn");
+      const container = document.getElementById("fn-search-results");
+      const genBar = document.getElementById("fn-search-gen-bar");
+      btn.disabled = true;
+      btn.textContent = "搜索中…";
+      container.innerHTML = '<div class="fn-search-loading"><div class="spinner" style="width:14px;height:14px;border-width:2px"></div> 正在搜索…</div>';
+      genBar.style.display = "none";
+      fnSearchResults = [];
+      try {
+        const resp = await fetch(API_BASE + "/api/search-functions", {
+          method: "POST", headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({ directory: currentPath, query })
+        });
+        const data = await resp.json();
+        if (!data.success) { container.innerHTML = '<div class="fn-search-empty">❌ ' + esc(data.error || "搜索失败") + '</div>'; return; }
+        fnSearchResults = data.functions || [];
+        if (!fnSearchResults.length) {
+          container.innerHTML = '<div class="fn-search-empty">未找到匹配的函数</div>';
+          return;
+        }
+        renderSearchResults();
+        genBar.style.display = "";
+        updateSearchGenBtn();
+      } catch (e) {
+        container.innerHTML = '<div class="fn-search-empty">❌ ' + esc(getApiErrorMessage(e, "函数搜索失败")) + '</div>';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "搜索";
+      }
+    }
+
+    function renderSearchResults() {
+      const container = document.getElementById("fn-search-results");
+      container.innerHTML = fnSearchResults.map((fn, i) => {
+        const displayName = buildQualifiedName(fn) || fn.name || "?";
+        const signature = buildSignature(fn);
+        const relPath = fn.relative_path || fn.file_path || '';
+        const lineText = formatLineRange(fn.start_line, fn.end_line);
+        return '<label class="fn-search-item">'
+          + '<input type="checkbox" data-idx="' + i + '" onchange="updateSearchGenBtn()" />'
+          + '<div class="fn-search-item-info">'
+          + '<div class="fn-search-item-name">' + esc(displayName) + '</div>'
+          + (signature ? '<div class="fn-search-item-signature">' + esc(signature) + '</div>' : '')
+          + '<div class="fn-search-item-meta"><div class="fn-search-item-path" title="' + escA(relPath) + '">' + esc(relPath) + '</div><span class="fn-search-item-line">' + esc(lineText) + '</span></div>'
+          + '</div>'
+          + '</label>';
+      }).join("");
+    }
+
+    function updateSearchGenBtn() {
+      const checked = document.querySelectorAll("#fn-search-results input[type=checkbox]:checked");
+      const btn = document.getElementById("fn-search-gen-btn");
+      btn.disabled = checked.length === 0;
+      btn.textContent = checked.length ? "为 " + checked.length + " 个选中函数生成测试" : "为选中函数生成测试";
+    }
+
+    async function generateForSearched() {
+      const checked = document.querySelectorAll("#fn-search-results input[type=checkbox]:checked");
+      if (!checked.length) return;
+      // Group selected functions by file_path
+      const groups = {};
+      checked.forEach(cb => {
+        const idx = parseInt(cb.dataset.idx, 10);
+        if (Number.isNaN(idx) || !fnSearchResults[idx]) return;
+        const fn = fnSearchResults[idx];
+        const fp = fn.file_path;
+        if (!fp) return;
+        if (!groups[fp]) {
+          groups[fp] = {
+            file_path: fp,
+            filename: fn.file_path.split("/").pop(),
+            targets: [],
+            functions: [],
+          };
+        }
+        const target = normalizeTargetFunction(fn, fp);
+        const fnName = getLegacyFunctionName(fn);
+        groups[fp].targets.push(target);
+        if (fnName) groups[fp].functions.push(fnName);
+      });
+      const fileGroups = Object.values(groups);
+      fileGroups.forEach(g => {
+        const seen = new Set();
+        g.targets = g.targets.filter(t => {
+          const key = t.function_id || [t.qualified_name || t.name || "", t.signature || "", t.start_line || "", t.end_line || ""].join("#");
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+        g.functions = Array.from(new Set(g.functions));
+      });
+      showLoading("正在为 " + checked.length + " 个函数生成测试…", true);
+      setStep(0);
+      [0,1400,3200,5000].forEach((d,i) => setTimeout(() => setStep(i), d));
+      try {
+        // Process each file group sequentially, merge results
+        let allFunctions = [], allDetails = [], allTestCode = [];
+        const allStats = { total: 0, passed: 0, failed: 0, skipped: 0 };
+        const allMetrics = {
+          total_time_s: 0,
+          input_tokens: 0,
+          output_tokens: 0,
+          cache_creation_input_tokens: 0,
+          cache_read_input_tokens: 0,
+          total_tokens: 0,
+          functions_total: 0,
+          functions_tested: 0,
+          function_coverage_pct: 0,
+          model: "N/A",
+        };
+        const modelSet = new Set();
+        const langSet = new Set();
+        for (const g of fileGroups) {
+          const resp = await fetch(API_BASE + "/api/generate", {
+            method: "POST", headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({
+              file_path: g.file_path,
+              filename: g.filename,
+              target_functions: g.targets,
+              function_filter: g.functions,
+              workers: getWorkers(),
+              run_pytest: getRunPytest(),
+              include_paths: getIncludePaths()
+            })
+          });
+          const d = await resp.json();
+          if (!d.success) { hideLoading(); showError("文件 " + g.filename + " 生成失败: " + (d.error || "未知错误")); return; }
+          langSet.add(d.lang || detectLang(g.filename));
+          if (d.functions) {
+            const matched = d.functions.filter(fn => {
+              if (fn.function_id && g.targets.some(t => t.function_id && t.function_id === fn.function_id)) return true;
+              const legacyName = getLegacyFunctionName(fn);
+              if (legacyName && g.functions.includes(legacyName)) return true;
+              return fn.start_line != null && g.targets.some(t => t.start_line === fn.start_line && (!t.name || t.name === fn.name));
+            });
+            if (matched.length) {
+              allFunctions = allFunctions.concat(matched);
+            } else {
+              allFunctions = allFunctions.concat(g.targets.map(t => ({
+                name: t.name || (t.qualified_name ? String(t.qualified_name).split("::").slice(-1)[0] : "unknown"),
+                class_name: t.class_name || null,
+                namespace: t.namespace || null,
+                signature: t.signature || "",
+                params: [],
+                return_type: t.return_type || null,
+                start_line: t.start_line || null,
+                end_line: t.end_line || null,
+                file_path: t.file_path || g.file_path,
+                qualified_name: t.qualified_name || "",
+              })));
+            }
+          }
+          if (d.details) allDetails = allDetails.concat(d.details);
+          if (d.test_code) allTestCode.push("# === " + g.filename + " ===\n" + d.test_code);
+          if (d.stats) {
+            allStats.total += d.stats.total || 0;
+            allStats.passed += d.stats.passed || 0;
+            allStats.failed += d.stats.failed || 0;
+            allStats.skipped += d.stats.skipped || 0;
+          }
+          if (d.metrics) {
+            allMetrics.total_time_s += d.metrics.total_time_s || 0;
+            allMetrics.input_tokens += d.metrics.input_tokens || 0;
+            allMetrics.output_tokens += d.metrics.output_tokens || 0;
+            allMetrics.cache_creation_input_tokens += d.metrics.cache_creation_input_tokens || 0;
+            allMetrics.cache_read_input_tokens += d.metrics.cache_read_input_tokens || 0;
+            allMetrics.total_tokens += d.metrics.total_tokens || 0;
+            allMetrics.functions_total += d.metrics.functions_total || 0;
+            allMetrics.functions_tested += d.metrics.functions_tested || 0;
+            if (d.metrics.model) modelSet.add(d.metrics.model);
+          }
+        }
+        hideLoading();
+        const mergedCode = allTestCode.join("\n\n");
+        const mergedLang = langSet.size === 1 ? Array.from(langSet)[0] : "mixed";
+        allMetrics.function_coverage_pct = allMetrics.functions_total > 0
+          ? Math.round((allMetrics.functions_tested / allMetrics.functions_total) * 1000) / 10
+          : 0;
+        allMetrics.model = modelSet.size === 1 ? Array.from(modelSet)[0] : (modelSet.size ? Array.from(modelSet).join(" | ") : "N/A");
+        const mergedData = {
+          lang: mergedLang,
+          stats: allStats,
+          metrics: allMetrics,
+          details: allDetails,
+        };
+        if (!mergedCode.trim()) {
+          showError("未生成测试代码，请重新选择函数后再试");
+          return;
+        }
+        lastLang = mergedLang;
+        lastReportSource = fileGroups.length === 1 ? fileGroups[0].filename : (fileGroups.length + " 个文件");
+        lastFunctions = allFunctions;
+        lastDetails = allDetails;
+        renderFunctions(allFunctions);
+        renderTestCode(mergedCode, allStats, lastReportSource, mergedLang);
+        renderDetails(allDetails);
+        updateMetrics(allMetrics, allStats);
+        renderReport(mergedData, { sourceLabel: lastReportSource, fileCount: fileGroups.length });
+        closeFunctionSearchModal();
+        if (mergedCode) document.querySelector('[data-tab="tab-code"]').click();
+      } catch (e) { hideLoading(); showError(getApiErrorMessage(e, "按项目函数生成测试失败")); }
     }
   </script>
 </body>
