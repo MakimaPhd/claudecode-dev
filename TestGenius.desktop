@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=TestGenius
+Comment=AI 驱动的单元测试生成器
+Exec=bash -c 'cd /home/cvicse/桌面/claudecode开发/testgenius && bash start_web.sh'
+Icon=/home/cvicse/桌面/claudecode开发/testgenius/TestGenius.html
+Terminal=false
+Categories=Development;
